@@ -1,0 +1,3105 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Combined Project → Category → Status Flow</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --ink: #1f2937;
+      --muted: #6b7280;
+      --border: #d7dce3;
+      --project: #e8f0fe;
+      --category: #eef8ee;
+      --status: #ffffff;
+      --accent: #274c77;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.4;
+    }
+    header {
+      background: var(--accent);
+      color: white;
+      padding: 24px 32px;
+    }
+    header h1 { margin: 0 0 8px 0; font-size: 26px; }
+    header p { margin: 0; max-width: 980px; }
+    main { padding: 24px 32px 40px; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(140px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+      max-width: 1100px;
+    }
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .stat strong { display: block; font-size: 22px; }
+    .stat span { color: var(--muted); font-size: 13px; }
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin: 16px 0 18px;
+      max-width: 1100px;
+      flex-wrap: wrap;
+    }
+    input[type="search"] {
+      min-width: 320px;
+      flex: 1;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    button {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: white;
+      cursor: pointer;
+    }
+    .rule {
+      background: #fff7df;
+      border: 1px solid #f0d98c;
+      border-radius: 10px;
+      padding: 12px 14px;
+      max-width: 1100px;
+      margin-bottom: 18px;
+    }
+    .flow {
+      max-width: 1300px;
+    }
+    details {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+    summary {
+      cursor: pointer;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      list-style: none;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::before {
+      content: "▸";
+      margin-right: 8px;
+      color: var(--muted);
+    }
+    details[open] > summary::before { content: "▾"; }
+    .project > summary {
+      background: var(--project);
+      border-radius: 10px;
+      font-weight: 700;
+    }
+    .project[open] > summary {
+      border-bottom: 1px solid var(--border);
+      border-radius: 10px 10px 0 0;
+    }
+    .category-list {
+      padding: 12px 12px 6px 34px;
+      position: relative;
+    }
+    .category-list::before {
+      content: "";
+      position: absolute;
+      left: 18px;
+      top: 0;
+      bottom: 8px;
+      border-left: 2px solid #b8c0cc;
+    }
+    .category > summary {
+      background: var(--category);
+      font-weight: 600;
+    }
+    .category[open] > summary {
+      border-bottom: 1px solid var(--border);
+      border-radius: 10px 10px 0 0;
+    }
+    .statuses {
+      margin: 0;
+      padding: 12px 18px 14px 46px;
+      columns: 2;
+      column-gap: 44px;
+    }
+    .statuses li {
+      break-inside: avoid;
+      margin: 0 0 4px;
+      padding: 2px 0;
+    }
+    .badge {
+      flex: 0 0 auto;
+      font-size: 12px;
+      color: #374151;
+      background: rgba(255,255,255,.72);
+      border: 1px solid rgba(0,0,0,.08);
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-weight: 600;
+    }
+    .empty {
+      padding: 14px 18px;
+      color: var(--muted);
+    }
+    .hidden { display: none !important; }
+    .legend {
+      max-width: 1100px;
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 18px;
+    }
+    @media (max-width: 800px) {
+      main, header { padding-left: 16px; padding-right: 16px; }
+      .stats { grid-template-columns: 1fr 1fr; }
+      .statuses { columns: 1; }
+      input[type="search"] { min-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Combined Project → Category → Status Flow</h1>
+  <p>This combines both datasets into a single three-level flow. Each status list is the intersection of the project’s allowable statuses and the selected category’s allowable statuses.</p>
+</header>
+<main>
+  <section class="stats">
+    <div class="stat"><strong>14</strong><span>projects</span></div>
+    <div class="stat"><strong>84</strong><span>project/category branches</span></div>
+    <div class="stat"><strong>1987</strong><span>valid project/category/status rows</span></div>
+    <div class="stat"><strong>15</strong><span>category status profiles</span></div>
+  </section>
+
+  <div class="rule">
+    <strong>Validation rule:</strong>
+    Final allowed statuses = <code>Project allowable statuses ∩ Category allowable statuses</code>
+  </div>
+
+  <div class="toolbar">
+    <input id="search" type="search" placeholder="Search project, category, or status..." />
+    <button onclick="setAll(true)">Expand all</button>
+    <button onclick="setAll(false)">Collapse all</button>
+  </div>
+
+  <section class="flow" id="flow">
+    
+    <details class="project" data-project="business modeling" open>
+      <summary>
+        <span class="project-name">Business Modeling</span>
+        <span class="badge">15 categories</span>
+      </summary>
+      <div class="category-list">
+        
+        <details class="category" data-category="bug">
+          <summary>
+            <span class="category-name">Bug</span>
+            <span class="badge">22 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="config script (schema fix)">
+          <summary>
+            <span class="category-name">Config Script (Schema Fix)</span>
+            <span class="badge">22 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="crystal or confirms">
+          <summary>
+            <span class="category-name">Crystal or Confirms</span>
+            <span class="badge">22 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="data audit">
+          <summary>
+            <span class="category-name">Data Audit</span>
+            <span class="badge">22 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="data script">
+          <summary>
+            <span class="category-name">Data Script</span>
+            <span class="badge">22 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="enhancement">
+          <summary>
+            <span class="category-name">Enhancement</span>
+            <span class="badge">22 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="knowledge transfer">
+          <summary>
+            <span class="category-name">Knowledge Transfer</span>
+            <span class="badge">22 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="non saas cloud management">
+          <summary>
+            <span class="category-name">Non SaaS Cloud Management</span>
+            <span class="badge">22 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="olap">
+          <summary>
+            <span class="category-name">Olap</span>
+            <span class="badge">22 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="performance">
+          <summary>
+            <span class="category-name">Performance</span>
+            <span class="badge">22 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="question">
+          <summary>
+            <span class="category-name">Question</span>
+            <span class="badge">10 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>18 - Internal CSQA UAT</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="saas cloud management">
+          <summary>
+            <span class="category-name">SaaS Cloud Management</span>
+            <span class="badge">22 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="task">
+          <summary>
+            <span class="category-name">Task</span>
+            <span class="badge">22 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="saas release">
+          <summary>
+            <span class="category-name">SaaS Release</span>
+            <span class="badge">22 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="non saas release">
+          <summary>
+            <span class="category-name">Non SaaS Release</span>
+            <span class="badge">22 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+      </div>
+    </details>
+    
+        <details class="project no-data" data-project="contoso erp">
+          <summary>
+            <span class="project-name">Contoso ERP</span>
+            <span class="badge">N/A</span>
+          </summary>
+          <div class="empty">No allowable category or status.</div>
+        </details>
+        
+        <details class="project no-data" data-project="tradedesk web api">
+          <summary>
+            <span class="project-name">TradeDesk WEB API</span>
+            <span class="badge">N/A</span>
+          </summary>
+          <div class="empty">No allowable category or status.</div>
+        </details>
+        
+        <details class="project no-data" data-project="tradedesk web portal v1">
+          <summary>
+            <span class="project-name">TradeDesk Web Portal V1</span>
+            <span class="badge">N/A</span>
+          </summary>
+          <div class="empty">No allowable category or status.</div>
+        </details>
+        
+        <details class="project no-data" data-project="tradedesk web portal v2">
+          <summary>
+            <span class="project-name">TradeDesk Web Portal V2</span>
+            <span class="badge">N/A</span>
+          </summary>
+          <div class="empty">No allowable category or status.</div>
+        </details>
+        
+        <details class="project no-data" data-project="old projects - inactive">
+          <summary>
+            <span class="project-name">Old Projects - Inactive</span>
+            <span class="badge">N/A</span>
+          </summary>
+          <div class="empty">No allowable category or status.</div>
+        </details>
+        
+    <details class="project" data-project="tradedesk client server" open>
+      <summary>
+        <span class="project-name">TradeDesk Client Server</span>
+        <span class="badge">8 categories</span>
+      </summary>
+      <div class="category-list">
+        
+        <details class="category" data-category="bug">
+          <summary>
+            <span class="category-name">Bug</span>
+            <span class="badge">31 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>10 - In TFS Queue</li>
+<li>11 - In TFS Development</li>
+<li>12 - In SQA Queue</li>
+<li>13 - SQA Testing in Progress</li>
+<li>14 - Waiting for Change Set</li>
+<li>15 - SQA Verified Ready for Merge</li>
+<li>16 - SQA Release Testing</li>
+<li>17 - Ready for Release</li>
+<li>18 - SQA Post Release Testing</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="crystal or confirms">
+          <summary>
+            <span class="category-name">Crystal or Confirms</span>
+            <span class="badge">31 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>10 - In TFS Queue</li>
+<li>11 - In TFS Development</li>
+<li>12 - In SQA Queue</li>
+<li>13 - SQA Testing in Progress</li>
+<li>14 - Waiting for Change Set</li>
+<li>15 - SQA Verified Ready for Merge</li>
+<li>16 - SQA Release Testing</li>
+<li>17 - Ready for Release</li>
+<li>18 - SQA Post Release Testing</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="enhancement">
+          <summary>
+            <span class="category-name">Enhancement</span>
+            <span class="badge">31 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>10 - In TFS Queue</li>
+<li>11 - In TFS Development</li>
+<li>12 - In SQA Queue</li>
+<li>13 - SQA Testing in Progress</li>
+<li>14 - Waiting for Change Set</li>
+<li>15 - SQA Verified Ready for Merge</li>
+<li>16 - SQA Release Testing</li>
+<li>17 - Ready for Release</li>
+<li>18 - SQA Post Release Testing</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="knowledge transfer">
+          <summary>
+            <span class="category-name">Knowledge Transfer</span>
+            <span class="badge">22 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="olap">
+          <summary>
+            <span class="category-name">Olap</span>
+            <span class="badge">22 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="performance">
+          <summary>
+            <span class="category-name">Performance</span>
+            <span class="badge">31 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>10 - In TFS Queue</li>
+<li>11 - In TFS Development</li>
+<li>12 - In SQA Queue</li>
+<li>13 - SQA Testing in Progress</li>
+<li>14 - Waiting for Change Set</li>
+<li>15 - SQA Verified Ready for Merge</li>
+<li>16 - SQA Release Testing</li>
+<li>17 - Ready for Release</li>
+<li>18 - SQA Post Release Testing</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="question">
+          <summary>
+            <span class="category-name">Question</span>
+            <span class="badge">10 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>18 - Internal CSQA UAT</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="task">
+          <summary>
+            <span class="category-name">Task</span>
+            <span class="badge">31 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>10 - In TFS Queue</li>
+<li>11 - In TFS Development</li>
+<li>12 - In SQA Queue</li>
+<li>13 - SQA Testing in Progress</li>
+<li>14 - Waiting for Change Set</li>
+<li>15 - SQA Verified Ready for Merge</li>
+<li>16 - SQA Release Testing</li>
+<li>17 - Ready for Release</li>
+<li>18 - SQA Post Release Testing</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+      </div>
+    </details>
+    
+    <details class="project" data-project="tradedesk web portal v4" open>
+      <summary>
+        <span class="project-name">TradeDesk Web Portal V4</span>
+        <span class="badge">14 categories</span>
+      </summary>
+      <div class="category-list">
+        
+        <details class="category" data-category="bug">
+          <summary>
+            <span class="category-name">Bug</span>
+            <span class="badge">31 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>10 - In TFS Queue</li>
+<li>11 - In TFS Development</li>
+<li>12 - In SQA Queue</li>
+<li>13 - SQA Testing in Progress</li>
+<li>14 - Waiting for Change Set</li>
+<li>15 - SQA Verified Ready for Merge</li>
+<li>16 - SQA Release Testing</li>
+<li>17 - Ready for Release</li>
+<li>18 - SQA Post Release Testing</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="config script (schema fix)">
+          <summary>
+            <span class="category-name">Config Script (Schema Fix)</span>
+            <span class="badge">22 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="crystal or confirms">
+          <summary>
+            <span class="category-name">Crystal or Confirms</span>
+            <span class="badge">31 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>10 - In TFS Queue</li>
+<li>11 - In TFS Development</li>
+<li>12 - In SQA Queue</li>
+<li>13 - SQA Testing in Progress</li>
+<li>14 - Waiting for Change Set</li>
+<li>15 - SQA Verified Ready for Merge</li>
+<li>16 - SQA Release Testing</li>
+<li>17 - Ready for Release</li>
+<li>18 - SQA Post Release Testing</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="data audit">
+          <summary>
+            <span class="category-name">Data Audit</span>
+            <span class="badge">22 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="enhancement">
+          <summary>
+            <span class="category-name">Enhancement</span>
+            <span class="badge">31 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>10 - In TFS Queue</li>
+<li>11 - In TFS Development</li>
+<li>12 - In SQA Queue</li>
+<li>13 - SQA Testing in Progress</li>
+<li>14 - Waiting for Change Set</li>
+<li>15 - SQA Verified Ready for Merge</li>
+<li>16 - SQA Release Testing</li>
+<li>17 - Ready for Release</li>
+<li>18 - SQA Post Release Testing</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="knowledge transfer">
+          <summary>
+            <span class="category-name">Knowledge Transfer</span>
+            <span class="badge">22 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="non saas cloud management">
+          <summary>
+            <span class="category-name">Non SaaS Cloud Management</span>
+            <span class="badge">22 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="olap">
+          <summary>
+            <span class="category-name">Olap</span>
+            <span class="badge">22 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="performance">
+          <summary>
+            <span class="category-name">Performance</span>
+            <span class="badge">31 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>10 - In TFS Queue</li>
+<li>11 - In TFS Development</li>
+<li>12 - In SQA Queue</li>
+<li>13 - SQA Testing in Progress</li>
+<li>14 - Waiting for Change Set</li>
+<li>15 - SQA Verified Ready for Merge</li>
+<li>16 - SQA Release Testing</li>
+<li>17 - Ready for Release</li>
+<li>18 - SQA Post Release Testing</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="question">
+          <summary>
+            <span class="category-name">Question</span>
+            <span class="badge">10 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>18 - Internal CSQA UAT</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="saas cloud management">
+          <summary>
+            <span class="category-name">SaaS Cloud Management</span>
+            <span class="badge">22 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="task">
+          <summary>
+            <span class="category-name">Task</span>
+            <span class="badge">31 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>10 - In TFS Queue</li>
+<li>11 - In TFS Development</li>
+<li>12 - In SQA Queue</li>
+<li>13 - SQA Testing in Progress</li>
+<li>14 - Waiting for Change Set</li>
+<li>15 - SQA Verified Ready for Merge</li>
+<li>16 - SQA Release Testing</li>
+<li>17 - Ready for Release</li>
+<li>18 - SQA Post Release Testing</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="saas release">
+          <summary>
+            <span class="category-name">SaaS Release</span>
+            <span class="badge">25 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>16 - SQA Release Testing</li>
+<li>17 - Ready for Release</li>
+<li>18 - SQA Post Release Testing</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="non saas release">
+          <summary>
+            <span class="category-name">Non SaaS Release</span>
+            <span class="badge">25 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>16 - SQA Release Testing</li>
+<li>17 - Ready for Release</li>
+<li>18 - SQA Post Release Testing</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+      </div>
+    </details>
+    
+    <details class="project" data-project="help &amp; kb" open>
+      <summary>
+        <span class="project-name">Help &amp; KB</span>
+        <span class="badge">1 categories</span>
+      </summary>
+      <div class="category-list">
+        
+        <details class="category" data-category="knowledge transfer">
+          <summary>
+            <span class="category-name">Knowledge Transfer</span>
+            <span class="badge">13 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>08 - Pending Client Approval</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+      </div>
+    </details>
+    
+    <details class="project" data-project="internal it infrastructure" open>
+      <summary>
+        <span class="project-name">Internal IT Infrastructure</span>
+        <span class="badge">2 categories</span>
+      </summary>
+      <div class="category-list">
+        
+        <details class="category" data-category="non saas cloud management">
+          <summary>
+            <span class="category-name">Non SaaS Cloud Management</span>
+            <span class="badge">18 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="saas cloud management">
+          <summary>
+            <span class="category-name">SaaS Cloud Management</span>
+            <span class="badge">18 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+      </div>
+    </details>
+    
+    <details class="project" data-project="output formats" open>
+      <summary>
+        <span class="project-name">Output Formats</span>
+        <span class="badge">5 categories</span>
+      </summary>
+      <div class="category-list">
+        
+        <details class="category" data-category="bug">
+          <summary>
+            <span class="category-name">Bug</span>
+            <span class="badge">31 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>10 - In TFS Queue</li>
+<li>11 - In TFS Development</li>
+<li>12 - In SQA Queue</li>
+<li>13 - SQA Testing in Progress</li>
+<li>14 - Waiting for Change Set</li>
+<li>15 - SQA Verified Ready for Merge</li>
+<li>16 - SQA Release Testing</li>
+<li>17 - Ready for Release</li>
+<li>18 - SQA Post Release Testing</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="config script (schema fix)">
+          <summary>
+            <span class="category-name">Config Script (Schema Fix)</span>
+            <span class="badge">22 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="data script">
+          <summary>
+            <span class="category-name">Data Script</span>
+            <span class="badge">22 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="enhancement">
+          <summary>
+            <span class="category-name">Enhancement</span>
+            <span class="badge">31 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>10 - In TFS Queue</li>
+<li>11 - In TFS Development</li>
+<li>12 - In SQA Queue</li>
+<li>13 - SQA Testing in Progress</li>
+<li>14 - Waiting for Change Set</li>
+<li>15 - SQA Verified Ready for Merge</li>
+<li>16 - SQA Release Testing</li>
+<li>17 - Ready for Release</li>
+<li>18 - SQA Post Release Testing</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="question">
+          <summary>
+            <span class="category-name">Question</span>
+            <span class="badge">10 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>18 - Internal CSQA UAT</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+      </div>
+    </details>
+    
+    <details class="project" data-project="rest api" open>
+      <summary>
+        <span class="project-name">REST API</span>
+        <span class="badge">13 categories</span>
+      </summary>
+      <div class="category-list">
+        
+        <details class="category" data-category="bug">
+          <summary>
+            <span class="category-name">Bug</span>
+            <span class="badge">31 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>10 - In TFS Queue</li>
+<li>11 - In TFS Development</li>
+<li>12 - In SQA Queue</li>
+<li>13 - SQA Testing in Progress</li>
+<li>14 - Waiting for Change Set</li>
+<li>15 - SQA Verified Ready for Merge</li>
+<li>16 - SQA Release Testing</li>
+<li>17 - Ready for Release</li>
+<li>18 - SQA Post Release Testing</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="config script (schema fix)">
+          <summary>
+            <span class="category-name">Config Script (Schema Fix)</span>
+            <span class="badge">22 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="data audit">
+          <summary>
+            <span class="category-name">Data Audit</span>
+            <span class="badge">22 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="data script">
+          <summary>
+            <span class="category-name">Data Script</span>
+            <span class="badge">22 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="enhancement">
+          <summary>
+            <span class="category-name">Enhancement</span>
+            <span class="badge">31 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>10 - In TFS Queue</li>
+<li>11 - In TFS Development</li>
+<li>12 - In SQA Queue</li>
+<li>13 - SQA Testing in Progress</li>
+<li>14 - Waiting for Change Set</li>
+<li>15 - SQA Verified Ready for Merge</li>
+<li>16 - SQA Release Testing</li>
+<li>17 - Ready for Release</li>
+<li>18 - SQA Post Release Testing</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="knowledge transfer">
+          <summary>
+            <span class="category-name">Knowledge Transfer</span>
+            <span class="badge">22 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="non saas cloud management">
+          <summary>
+            <span class="category-name">Non SaaS Cloud Management</span>
+            <span class="badge">22 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="performance">
+          <summary>
+            <span class="category-name">Performance</span>
+            <span class="badge">31 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>10 - In TFS Queue</li>
+<li>11 - In TFS Development</li>
+<li>12 - In SQA Queue</li>
+<li>13 - SQA Testing in Progress</li>
+<li>14 - Waiting for Change Set</li>
+<li>15 - SQA Verified Ready for Merge</li>
+<li>16 - SQA Release Testing</li>
+<li>17 - Ready for Release</li>
+<li>18 - SQA Post Release Testing</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="question">
+          <summary>
+            <span class="category-name">Question</span>
+            <span class="badge">10 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>18 - Internal CSQA UAT</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="saas cloud management">
+          <summary>
+            <span class="category-name">SaaS Cloud Management</span>
+            <span class="badge">22 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="task">
+          <summary>
+            <span class="category-name">Task</span>
+            <span class="badge">31 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>10 - In TFS Queue</li>
+<li>11 - In TFS Development</li>
+<li>12 - In SQA Queue</li>
+<li>13 - SQA Testing in Progress</li>
+<li>14 - Waiting for Change Set</li>
+<li>15 - SQA Verified Ready for Merge</li>
+<li>16 - SQA Release Testing</li>
+<li>17 - Ready for Release</li>
+<li>18 - SQA Post Release Testing</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="saas release">
+          <summary>
+            <span class="category-name">SaaS Release</span>
+            <span class="badge">25 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>16 - SQA Release Testing</li>
+<li>17 - Ready for Release</li>
+<li>18 - SQA Post Release Testing</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="non saas release">
+          <summary>
+            <span class="category-name">Non SaaS Release</span>
+            <span class="badge">25 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>16 - SQA Release Testing</li>
+<li>17 - Ready for Release</li>
+<li>18 - SQA Post Release Testing</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+      </div>
+    </details>
+    
+    <details class="project" data-project="saleshub" open>
+      <summary>
+        <span class="project-name">SalesHub</span>
+        <span class="badge">13 categories</span>
+      </summary>
+      <div class="category-list">
+        
+        <details class="category" data-category="bug">
+          <summary>
+            <span class="category-name">Bug</span>
+            <span class="badge">31 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>10 - In TFS Queue</li>
+<li>11 - In TFS Development</li>
+<li>12 - In SQA Queue</li>
+<li>13 - SQA Testing in Progress</li>
+<li>14 - Waiting for Change Set</li>
+<li>15 - SQA Verified Ready for Merge</li>
+<li>16 - SQA Release Testing</li>
+<li>17 - Ready for Release</li>
+<li>18 - SQA Post Release Testing</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="config script (schema fix)">
+          <summary>
+            <span class="category-name">Config Script (Schema Fix)</span>
+            <span class="badge">22 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="data audit">
+          <summary>
+            <span class="category-name">Data Audit</span>
+            <span class="badge">22 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="data script">
+          <summary>
+            <span class="category-name">Data Script</span>
+            <span class="badge">22 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="enhancement">
+          <summary>
+            <span class="category-name">Enhancement</span>
+            <span class="badge">31 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>10 - In TFS Queue</li>
+<li>11 - In TFS Development</li>
+<li>12 - In SQA Queue</li>
+<li>13 - SQA Testing in Progress</li>
+<li>14 - Waiting for Change Set</li>
+<li>15 - SQA Verified Ready for Merge</li>
+<li>16 - SQA Release Testing</li>
+<li>17 - Ready for Release</li>
+<li>18 - SQA Post Release Testing</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="knowledge transfer">
+          <summary>
+            <span class="category-name">Knowledge Transfer</span>
+            <span class="badge">22 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="non saas cloud management">
+          <summary>
+            <span class="category-name">Non SaaS Cloud Management</span>
+            <span class="badge">22 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="performance">
+          <summary>
+            <span class="category-name">Performance</span>
+            <span class="badge">31 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>10 - In TFS Queue</li>
+<li>11 - In TFS Development</li>
+<li>12 - In SQA Queue</li>
+<li>13 - SQA Testing in Progress</li>
+<li>14 - Waiting for Change Set</li>
+<li>15 - SQA Verified Ready for Merge</li>
+<li>16 - SQA Release Testing</li>
+<li>17 - Ready for Release</li>
+<li>18 - SQA Post Release Testing</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="question">
+          <summary>
+            <span class="category-name">Question</span>
+            <span class="badge">10 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>18 - Internal CSQA UAT</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="saas cloud management">
+          <summary>
+            <span class="category-name">SaaS Cloud Management</span>
+            <span class="badge">22 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="task">
+          <summary>
+            <span class="category-name">Task</span>
+            <span class="badge">31 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>10 - In TFS Queue</li>
+<li>11 - In TFS Development</li>
+<li>12 - In SQA Queue</li>
+<li>13 - SQA Testing in Progress</li>
+<li>14 - Waiting for Change Set</li>
+<li>15 - SQA Verified Ready for Merge</li>
+<li>16 - SQA Release Testing</li>
+<li>17 - Ready for Release</li>
+<li>18 - SQA Post Release Testing</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="saas release">
+          <summary>
+            <span class="category-name">SaaS Release</span>
+            <span class="badge">25 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>16 - SQA Release Testing</li>
+<li>17 - Ready for Release</li>
+<li>18 - SQA Post Release Testing</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="non saas release">
+          <summary>
+            <span class="category-name">Non SaaS Release</span>
+            <span class="badge">25 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>16 - SQA Release Testing</li>
+<li>17 - Ready for Release</li>
+<li>18 - SQA Post Release Testing</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+      </div>
+    </details>
+    
+    <details class="project" data-project="smart forms" open>
+      <summary>
+        <span class="project-name">Smart Forms</span>
+        <span class="badge">13 categories</span>
+      </summary>
+      <div class="category-list">
+        
+        <details class="category" data-category="bug">
+          <summary>
+            <span class="category-name">Bug</span>
+            <span class="badge">31 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>10 - In TFS Queue</li>
+<li>11 - In TFS Development</li>
+<li>12 - In SQA Queue</li>
+<li>13 - SQA Testing in Progress</li>
+<li>14 - Waiting for Change Set</li>
+<li>15 - SQA Verified Ready for Merge</li>
+<li>16 - SQA Release Testing</li>
+<li>17 - Ready for Release</li>
+<li>18 - SQA Post Release Testing</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="config script (schema fix)">
+          <summary>
+            <span class="category-name">Config Script (Schema Fix)</span>
+            <span class="badge">22 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="data audit">
+          <summary>
+            <span class="category-name">Data Audit</span>
+            <span class="badge">22 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="data script">
+          <summary>
+            <span class="category-name">Data Script</span>
+            <span class="badge">22 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="enhancement">
+          <summary>
+            <span class="category-name">Enhancement</span>
+            <span class="badge">31 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>10 - In TFS Queue</li>
+<li>11 - In TFS Development</li>
+<li>12 - In SQA Queue</li>
+<li>13 - SQA Testing in Progress</li>
+<li>14 - Waiting for Change Set</li>
+<li>15 - SQA Verified Ready for Merge</li>
+<li>16 - SQA Release Testing</li>
+<li>17 - Ready for Release</li>
+<li>18 - SQA Post Release Testing</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="knowledge transfer">
+          <summary>
+            <span class="category-name">Knowledge Transfer</span>
+            <span class="badge">22 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="non saas cloud management">
+          <summary>
+            <span class="category-name">Non SaaS Cloud Management</span>
+            <span class="badge">22 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="performance">
+          <summary>
+            <span class="category-name">Performance</span>
+            <span class="badge">31 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>10 - In TFS Queue</li>
+<li>11 - In TFS Development</li>
+<li>12 - In SQA Queue</li>
+<li>13 - SQA Testing in Progress</li>
+<li>14 - Waiting for Change Set</li>
+<li>15 - SQA Verified Ready for Merge</li>
+<li>16 - SQA Release Testing</li>
+<li>17 - Ready for Release</li>
+<li>18 - SQA Post Release Testing</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="question">
+          <summary>
+            <span class="category-name">Question</span>
+            <span class="badge">10 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>18 - Internal CSQA UAT</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="saas cloud management">
+          <summary>
+            <span class="category-name">SaaS Cloud Management</span>
+            <span class="badge">22 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="task">
+          <summary>
+            <span class="category-name">Task</span>
+            <span class="badge">31 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>10 - In TFS Queue</li>
+<li>11 - In TFS Development</li>
+<li>12 - In SQA Queue</li>
+<li>13 - SQA Testing in Progress</li>
+<li>14 - Waiting for Change Set</li>
+<li>15 - SQA Verified Ready for Merge</li>
+<li>16 - SQA Release Testing</li>
+<li>17 - Ready for Release</li>
+<li>18 - SQA Post Release Testing</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="saas release">
+          <summary>
+            <span class="category-name">SaaS Release</span>
+            <span class="badge">25 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>16 - SQA Release Testing</li>
+<li>17 - Ready for Release</li>
+<li>18 - SQA Post Release Testing</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+        <details class="category" data-category="non saas release">
+          <summary>
+            <span class="category-name">Non SaaS Release</span>
+            <span class="badge">25 statuses</span>
+          </summary>
+          <ol class="statuses">
+            <li>01 - New</li>
+<li>02 - Initial Review</li>
+<li>03 - Clarification Required</li>
+<li>04 - Scoping</li>
+<li>05 - Unable to Replicate</li>
+<li>06 - Extensive Scoping</li>
+<li>06 - Considerable Research</li>
+<li>07 - Estimating Effort</li>
+<li>08 - Pending Client Approval</li>
+<li>09 - Scheduling</li>
+<li>16 - SQA Release Testing</li>
+<li>17 - Ready for Release</li>
+<li>18 - SQA Post Release Testing</li>
+<li>18 - Internal CSQA UAT</li>
+<li>19 - CSQA UAT Fail</li>
+<li>20 - Pending Client UAT</li>
+<li>21 - Promote to Live</li>
+<li>BS Queue</li>
+<li>CSQA UAT in Progress</li>
+<li>BS - In Progress</li>
+<li>BS Testing in Progress</li>
+<li>Completed</li>
+<li>Closed</li>
+<li>Re-Opened</li>
+<li>Specialist Review Required</li>
+          </ol>
+        </details>
+        
+      </div>
+    </details>
+    
+  </section>
+
+  <p class="legend">
+    Read each branch left-to-right as Project → Category → allowable Status. N/A projects have no valid category/status combinations.
+  </p>
+</main>
+
+<script>
+  const search = document.getElementById('search');
+  const flow = document.getElementById('flow');
+
+  function setAll(open) {
+    document.querySelectorAll('details').forEach(d => d.open = open);
+  }
+
+  search.addEventListener('input', () => {
+    const q = search.value.trim().toLowerCase();
+    document.querySelectorAll('.project').forEach(project => {
+      const text = project.textContent.toLowerCase();
+      const match = !q || text.includes(q);
+      project.classList.toggle('hidden', !match);
+      if (q && match) project.open = true;
+
+      project.querySelectorAll('.category').forEach(cat => {
+        const cmatch = !q || cat.textContent.toLowerCase().includes(q) || project.querySelector('.project-name').textContent.toLowerCase().includes(q);
+        cat.classList.toggle('hidden', !cmatch);
+        if (q && cmatch) cat.open = true;
+      });
+    });
+  });
+</script>
+</body>
+</html>
