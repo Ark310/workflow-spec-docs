@@ -1,0 +1,1809 @@
+<title>Status Flows Administration</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+  /* ── Tokens: light is the base set ─────────────────────────────── */
+  :root {
+    --ground:       #f4f7fa;
+    --card:         #ffffff;
+    --card-2:       #edf1f6;
+    --ink:          #16202e;
+    --ink-2:        #3d4d61;
+    --muted:        #64748b;
+    --border:       #d3dae3;
+    --border-2:     #b3bfcd;
+    --accent:       #274c77;
+    --accent-2:     #3f6fa3;
+    --accent-soft:  #e6eef7;
+    --mast-bg:      #274c77;
+    --mast-ink:     #ffffff;
+    --mast-dim:     #b9cde3;
+    --mast-rule:    rgba(255,255,255,.22);
+    --err:          #a3231c;
+    --err-bg:       #fceceb;
+    --warn:         #7d5206;
+    --warn-bg:      #fbf2df;
+    --ok:           #14624a;
+    --ok-bg:        #e4f2ec;
+    --ovr:          #67399c;
+    --ovr-bg:       #f1eafa;
+    --shadow:       0 1px 2px rgba(22,32,46,.06), 0 1px 8px rgba(22,32,46,.04);
+    --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+    --sans: "IBM Plex Sans", -apple-system, "Segoe UI", Roboto, sans-serif;
+    --disp: "Archivo", "IBM Plex Sans", -apple-system, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground:      #0f151d;
+      --card:        #171f2a;
+      --card-2:      #1d2733;
+      --ink:         #e2e8f0;
+      --ink-2:       #b3c0cf;
+      --muted:       #8a9aad;
+      --border:      #2a3644;
+      --border-2:    #3b4b5d;
+      --accent:      #7fa9d8;
+      --accent-2:    #a2c3e5;
+      --accent-soft: #1a2635;
+      --mast-bg:     #16202c;
+      --mast-ink:    #e2e8f0;
+      --mast-dim:    #8a9aad;
+      --mast-rule:   rgba(255,255,255,.12);
+      --err:         #ef918a;
+      --err-bg:      #2f191a;
+      --warn:        #dcb35f;
+      --warn-bg:     #2b2312;
+      --ok:          #5fc39d;
+      --ok-bg:       #112720;
+      --ovr:         #b795e6;
+      --ovr-bg:      #221a31;
+      --shadow:      0 1px 2px rgba(0,0,0,.4), 0 1px 10px rgba(0,0,0,.25);
+    }
+  }
+  :root[data-theme="dark"] {
+    --ground:      #0f151d;
+    --card:        #171f2a;
+    --card-2:      #1d2733;
+    --ink:         #e2e8f0;
+    --ink-2:       #b3c0cf;
+    --muted:       #8a9aad;
+    --border:      #2a3644;
+    --border-2:    #3b4b5d;
+    --accent:      #7fa9d8;
+    --accent-2:    #a2c3e5;
+    --accent-soft: #1a2635;
+    --mast-bg:     #16202c;
+    --mast-ink:    #e2e8f0;
+    --mast-dim:    #8a9aad;
+    --mast-rule:   rgba(255,255,255,.12);
+    --err:         #ef918a;
+    --err-bg:      #2f191a;
+    --warn:        #dcb35f;
+    --warn-bg:     #2b2312;
+    --ok:          #5fc39d;
+    --ok-bg:       #112720;
+    --ovr:         #b795e6;
+    --ovr-bg:      #221a31;
+    --shadow:      0 1px 2px rgba(0,0,0,.4), 0 1px 10px rgba(0,0,0,.25);
+  }
+
+  /* ── Base ──────────────────────────────────────────────────────── */
+  * { box-sizing: border-box; }
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.62;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, h4 { font-family: var(--disp); text-wrap: balance; margin: 0; }
+  p, li { max-width: 70ch; }
+  a { color: var(--accent-2); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+  a:focus-visible, button:focus-visible, summary:focus-visible {
+    outline: 2px solid var(--accent-2); outline-offset: 2px;
+  }
+  code, .mono { font-family: var(--mono); font-size: .88em; }
+  code:not(pre code) {
+    background: var(--card-2); border: 1px solid var(--border);
+    border-radius: 4px; padding: .08em .34em;
+  }
+
+  /* ── Masthead ──────────────────────────────────────────────────── */
+  .mast { background: var(--mast-bg); color: var(--mast-ink); padding: 34px 28px 30px; }
+  .mast-in { max-width: 1240px; margin: 0 auto; }
+  .mast .eyebrow {
+    font-family: var(--mono); font-size: 11.5px; letter-spacing: .13em;
+    text-transform: uppercase; color: var(--mast-dim); margin: 0 0 12px;
+  }
+  .mast h1 { font-size: clamp(28px, 4.4vw, 41px); font-weight: 700; line-height: 1.12; letter-spacing: -.018em; }
+  .mast .sub {
+    margin: 12px 0 0; color: var(--mast-dim); font-size: 16px; max-width: 66ch;
+  }
+  .mast-meta {
+    display: flex; flex-wrap: wrap; gap: 8px 30px;
+    margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--mast-rule);
+    font-family: var(--mono); font-size: 12px; color: var(--mast-dim);
+  }
+  .mast-meta b { color: var(--mast-ink); font-weight: 500; }
+
+  /* ── Shell ─────────────────────────────────────────────────────── */
+  .shell {
+    max-width: 1240px; margin: 0 auto; padding: 30px 28px 80px;
+    display: grid; grid-template-columns: 226px minmax(0, 1fr); gap: 44px; align-items: start;
+  }
+  /* ── Contents rail ─────────────────────────────────────────────── */
+  .rail { position: sticky; top: 22px; }
+  .rail h2 {
+    font-family: var(--mono); font-size: 11px; letter-spacing: .13em;
+    text-transform: uppercase; color: var(--muted); font-weight: 500;
+    margin: 0 0 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
+  }
+  .rail ol { list-style: none; margin: 0; padding: 0; }
+  .rail li { margin: 0; max-width: none; }
+  .rail a {
+    display: grid; grid-template-columns: 22px 1fr; gap: 8px;
+    padding: 4px 0; font-size: 13.5px; color: var(--ink-2); text-decoration: none;
+  }
+  .rail a:hover { color: var(--accent-2); }
+  .rail a .n { font-family: var(--mono); font-size: 11.5px; color: var(--muted); padding-top: 2px; }
+  .rail .apx { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
+
+  /* ── Sections ──────────────────────────────────────────────────── */
+  main { min-width: 0; }
+  section { margin: 0 0 52px; scroll-margin-top: 20px; }
+  section > h2 {
+    font-size: 25px; font-weight: 700; letter-spacing: -.014em;
+    padding-bottom: 10px; border-bottom: 2px solid var(--accent);
+    display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: baseline;
+  }
+  section > h2 .n { font-family: var(--mono); font-size: 15px; font-weight: 500; color: var(--accent-2); }
+  h3 {
+    font-size: 17.5px; font-weight: 600; margin: 34px 0 10px;
+    display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: baseline;
+  }
+  h3 .n { font-family: var(--mono); font-size: 13px; font-weight: 400; color: var(--muted); }
+  h4 { font-size: 14.5px; font-weight: 600; margin: 22px 0 6px; color: var(--ink); }
+  section > p:first-of-type { margin-top: 16px; }
+  p { margin: 0 0 12px; }
+  ul, ol.body { margin: 0 0 14px; padding-left: 22px; }
+  ul li, ol.body li { margin-bottom: 5px; }
+
+  .lede { font-size: 16.5px; color: var(--ink-2); }
+
+  /* ── Tables ────────────────────────────────────────────────────── */
+  .tw { overflow-x: auto; margin: 0 0 18px; border: 1px solid var(--border); border-radius: 8px; background: var(--card); }
+  table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+  th, td { text-align: left; padding: 9px 13px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  thead th {
+    background: var(--card-2); font-family: var(--mono); font-weight: 500;
+    font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-2);
+    white-space: nowrap; position: sticky; top: 0;
+  }
+  tbody tr:last-child td { border-bottom: 0; }
+  td.mono, th.mono, .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .num { text-align: right; }
+  table code { white-space: nowrap; }
+  caption {
+    caption-side: bottom; text-align: left; padding: 9px 13px;
+    font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--border);
+  }
+
+  /* ── Callouts ──────────────────────────────────────────────────── */
+  .note {
+    border: 1px solid var(--border); border-left: 3px solid var(--accent);
+    background: var(--card); border-radius: 0 8px 8px 0;
+    padding: 14px 16px; margin: 0 0 18px;
+  }
+  .note.warn  { border-left-color: var(--warn); background: var(--warn-bg); }
+  .note.err   { border-left-color: var(--err);  background: var(--err-bg); }
+  .note.ok    { border-left-color: var(--ok);   background: var(--ok-bg); }
+  .note > :last-child { margin-bottom: 0; }
+  .note .lbl {
+    display: block; font-family: var(--mono); font-size: 10.5px; letter-spacing: .12em;
+    text-transform: uppercase; margin-bottom: 6px; color: var(--muted);
+  }
+  .note.warn .lbl { color: var(--warn); }
+  .note.err  .lbl { color: var(--err); }
+  .note.ok   .lbl { color: var(--ok); }
+
+  /* ── Pills ─────────────────────────────────────────────────────── */
+  .pill {
+    display: inline-block; font-family: var(--mono); font-size: 10.5px; font-weight: 500;
+    letter-spacing: .06em; text-transform: uppercase; padding: 2px 7px;
+    border-radius: 4px; border: 1px solid; white-space: nowrap;
+  }
+  .p-block { color: var(--err);  background: var(--err-bg);  border-color: var(--err); }
+  .p-warn  { color: var(--warn); background: var(--warn-bg); border-color: var(--warn); }
+  .p-info  { color: var(--muted); background: var(--card-2); border-color: var(--border-2); }
+  .p-ok    { color: var(--ok);   background: var(--ok-bg);   border-color: var(--ok); }
+  .p-ovr   { color: var(--ovr);  background: var(--ovr-bg);  border-color: var(--ovr); }
+  .p-in    { color: var(--accent-2); background: var(--accent-soft); border-color: var(--accent-2); }
+
+  /* ── Code block ────────────────────────────────────────────────── */
+  pre {
+    margin: 0 0 18px; padding: 14px 16px; overflow-x: auto;
+    background: var(--card-2); border: 1px solid var(--border); border-radius: 8px;
+    font-family: var(--mono); font-size: 12.5px; line-height: 1.66; color: var(--ink);
+  }
+  pre b { color: var(--accent-2); font-weight: 500; }
+  pre i { color: var(--muted); font-style: normal; }
+
+  /* ── Figures ───────────────────────────────────────────────────── */
+  figure { margin: 0 0 20px; }
+  figure .fw { overflow-x: auto; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 18px; }
+  figure svg { display: block; max-width: 100%; height: auto; min-width: 480px; margin: 0 auto; color: var(--ink); }
+  figcaption { font-size: 12.5px; color: var(--muted); margin-top: 9px; max-width: 74ch; }
+  figcaption b { color: var(--ink-2); font-weight: 600; font-family: var(--mono); font-size: 11.5px; letter-spacing: .06em; }
+
+  /* SVG primitives */
+  .dbox  { fill: var(--card-2); stroke: currentColor; stroke-width: 1.2; }
+  .dbox-a{ fill: var(--accent-soft); stroke: var(--accent-2); stroke-width: 1.4; }
+  .dbox-o{ fill: var(--ovr-bg); stroke: var(--ovr); stroke-width: 1.4; }
+  .dbox-e{ fill: var(--err-bg); stroke: var(--err); stroke-width: 1.4; }
+  .dbox-k{ fill: var(--ok-bg); stroke: var(--ok); stroke-width: 1.4; }
+  .dbox-x{ fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 4 3; }
+  .dt    { font-family: var(--mono); font-size: 11.5px; fill: currentColor; }
+  .dt-s  { font-family: var(--mono); font-size: 10px; fill: var(--muted); }
+  .dt-h  { font-family: var(--mono); font-size: 10.5px; fill: var(--muted); letter-spacing: .08em; }
+  .dln   { stroke: currentColor; stroke-width: 1.3; fill: none; }
+  .dln-o { stroke: var(--ovr); stroke-width: 1.6; fill: none; }
+  .dln-e { stroke: var(--err); stroke-width: 1.4; fill: none; stroke-dasharray: 5 3; }
+  .dln-k { stroke: var(--ok); stroke-width: 1.7; fill: none; }
+  .dgrp  { fill: none; stroke: var(--border-2); stroke-width: 1.1; stroke-dasharray: 5 4; }
+
+  /* ── Wireframes ────────────────────────────────────────────────── */
+  .wf {
+    background: var(--card); border: 1px solid var(--border-2); border-radius: 8px;
+    overflow: hidden; margin: 0 0 10px; box-shadow: var(--shadow);
+  }
+  .wf-bar {
+    background: var(--card-2); border-bottom: 1px solid var(--border);
+    padding: 7px 12px; font-family: var(--mono); font-size: 11px; color: var(--muted);
+    display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+  }
+  .wf-bar .crumb { color: var(--ink-2); }
+  .wf-tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--border); background: var(--card-2); padding: 0 8px; overflow-x: auto; }
+  .wf-tab {
+    font-size: 12.5px; padding: 8px 13px; white-space: nowrap;
+    color: var(--muted); border-bottom: 2px solid transparent;
+  }
+  .wf-tab.on { color: var(--accent-2); border-bottom-color: var(--accent-2); font-weight: 600; background: var(--card); }
+  .wf-body { padding: 14px; }
+  .wf-cols { display: grid; grid-template-columns: 172px minmax(0,1fr); gap: 0; }
+  .wf-side { border-right: 1px solid var(--border); padding: 12px; background: var(--card-2); }
+  .wf-main { padding: 14px; min-width: 0; }
+  .wf-h {
+    font-family: var(--mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--muted); margin: 0 0 8px;
+  }
+  .wf-tree { font-size: 12.5px; line-height: 1.9; }
+  .wf-tree .lv1 { font-weight: 600; }
+  .wf-tree .lv2 { padding-left: 15px; color: var(--ink-2); }
+  .wf-tree .lv3 { padding-left: 30px; color: var(--muted); font-family: var(--mono); font-size: 11.5px; }
+  .wf-tree .sel { background: var(--accent-soft); color: var(--accent-2); font-weight: 600; border-radius: 4px; padding: 1px 5px; margin-left: -5px; display: inline-block; }
+  .btn {
+    display: inline-block; font-size: 12px; padding: 5px 11px; border-radius: 6px;
+    border: 1px solid var(--border-2); background: var(--card); color: var(--ink-2);
+  }
+  /* --ground reads correctly on --accent in both themes: pale on navy, dark on pale blue */
+  .btn.pri { background: var(--accent); color: var(--ground); border-color: var(--accent); font-weight: 600; }
+  .btn.dis { opacity: .45; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 9px; margin-bottom: 14px; }
+  .tile { border: 1px solid var(--border); border-radius: 7px; padding: 10px 12px; background: var(--card); }
+  .tile b { display: block; font-family: var(--disp); font-size: 21px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+  .tile span { font-size: 11px; color: var(--muted); }
+
+  /* Matrix mock */
+  .mx { border-collapse: separate; border-spacing: 0; font-family: var(--mono); font-size: 10.5px; width: auto; }
+  .mx th, .mx td { border: 0; padding: 0; }
+  .mx thead th {
+    background: transparent; position: static; text-transform: none; letter-spacing: 0;
+    font-size: 9.5px; height: 66px; width: 30px; padding: 0; vertical-align: bottom; color: var(--ink-2);
+  }
+  .mx thead th span { display: block; writing-mode: vertical-rl; transform: rotate(180deg); padding-bottom: 5px; }
+  .mx tbody th {
+    background: transparent; position: static; text-transform: none; letter-spacing: 0;
+    font-size: 10.5px; font-weight: 400; text-align: right; padding-right: 9px;
+    white-space: nowrap; color: var(--ink-2); border-bottom: 0;
+  }
+  .mx td.c {
+    width: 30px; height: 26px; text-align: center; vertical-align: middle;
+    border: 1px solid var(--border); font-size: 11px; line-height: 1;
+  }
+  .c-no   { background: var(--card); }
+  .c-base { background: var(--accent-soft); color: var(--accent-2); font-weight: 600; }
+  .c-add  { background: var(--ovr-bg); color: var(--ovr); font-weight: 600; }
+  .c-rem  { background: var(--err-bg); color: var(--err); font-weight: 600; }
+  .c-cond { background: var(--warn-bg); color: var(--warn); font-weight: 600; }
+  .c-out  { background: repeating-linear-gradient(45deg, var(--card-2), var(--card-2) 3px, var(--card) 3px, var(--card) 6px); }
+  .c-dg   { background: var(--card-2); color: var(--muted); }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 12px; font-size: 11.5px; color: var(--ink-2); }
+  .legend i { display: inline-grid; place-items: center; width: 20px; height: 18px; border: 1px solid var(--border); font-family: var(--mono); font-size: 10px; font-style: normal; margin-right: 6px; vertical-align: -4px; }
+
+  /* Requirement rows */
+  .req { display: grid; grid-template-columns: 62px 1fr; gap: 0 14px; border-top: 1px solid var(--border); padding: 11px 0; }
+  .req:last-of-type { border-bottom: 1px solid var(--border); }
+  .req .id { font-family: var(--mono); font-size: 11.5px; color: var(--accent-2); padding-top: 2px; }
+  .req p { margin: 0; }
+  .req .sub { font-size: 13px; color: var(--muted); margin-top: 3px; }
+
+  .kv { display: grid; grid-template-columns: max-content 1fr; gap: 4px 18px; font-size: 13.5px; margin: 0 0 16px; }
+  .kv dt { font-family: var(--mono); font-size: 11.5px; color: var(--muted); padding-top: 3px; }
+  .kv dd { margin: 0; }
+
+  hr.sp { border: 0; border-top: 1px solid var(--border); margin: 30px 0; }
+
+  @media (max-width: 900px) {
+    .shell { grid-template-columns: 1fr; gap: 22px; padding: 20px 16px 60px; }
+    .rail { position: static; border: 1px solid var(--border); border-radius: 8px; padding: 14px; background: var(--card); }
+    .mast { padding: 26px 16px 24px; }
+    .wf-cols { grid-template-columns: 1fr; }
+    .wf-side { border-right: 0; border-bottom: 1px solid var(--border); }
+  }
+  @media print {
+    .rail { display: none; }
+    .shell { grid-template-columns: 1fr; }
+    section { break-inside: avoid-page; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+
+<header class="mast">
+  <div class="mast-in">
+    <p class="eyebrow">Contoso Support Portal &middot; Specification Document</p>
+    <h1>Status Flows Administration</h1>
+    <p class="sub">Move the Project → Category → Status rules out of a hand-maintained document and into a governed admin screen, so support leads can change them without a release.</p>
+    <div class="mast-meta">
+      <span>Version <b>0.1</b></span>
+      <span>Status <b>Draft for review</b></span>
+      <span>Author <b>Abdul Raqeeb Khatri</b></span>
+      <span>Date <b>2 September 2026</b></span>
+      <span>Supersedes <b>project_category_status_flow_combined.html</b></span>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+
+  <nav class="rail" aria-label="Contents">
+    <h2>Contents</h2>
+    <ol>
+      <li><a href="#s0"><span class="n">0</span><span>Document Control</span></a></li>
+      <li><a href="#s1"><span class="n">1</span><span>Introduction</span></a></li>
+      <li><a href="#s2"><span class="n">2</span><span>Requirements</span></a></li>
+      <li><a href="#s3"><span class="n">3</span><span>Solution Proposal</span></a></li>
+      <li><a href="#s4"><span class="n">4</span><span>Design Proposal</span></a></li>
+      <li><a href="#s5"><span class="n">5</span><span>Technical Requirements</span></a></li>
+      <li><a href="#s6"><span class="n">6</span><span>Workflow</span></a></li>
+      <li><a href="#s7"><span class="n">7</span><span>Scheduling &amp; Cost</span></a></li>
+      <li><a href="#s8"><span class="n">8</span><span>Threats &amp; Considerations</span></a></li>
+      <li><a href="#s9"><span class="n">9</span><span>Testing Protocol</span></a></li>
+      <li><a href="#s10"><span class="n">10</span><span>Documentation Protocol</span></a></li>
+    </ol>
+    <ol class="apx">
+      <li><a href="#a1"><span class="n">A</span><span>Seed Data</span></a></li>
+      <li><a href="#a2"><span class="n">B</span><span>Open Decisions</span></a></li>
+    </ol>
+  </nav>
+
+  <main>
+
+  <!-- ═══════════════ 0. DOCUMENT CONTROL ═══════════════ -->
+  <section id="s0">
+    <h2><span class="n">0</span><span>Document Control</span></h2>
+
+    <h3><span class="n">0.1</span><span>Control</span></h3>
+    <dl class="kv">
+      <dt>Title</dt><dd>Status Flows Administration — Dynamic Project / Category / Status configuration</dd>
+      <dt>Item</dt><dd>Internal portal enhancement</dd>
+      <dt>Author</dt><dd>Abdul Raqeeb Khatri</dd>
+      <dt>Distribution</dt><dd>Development team, SQA, Support leads, Portal administrators</dd>
+      <dt>Portal Ticket</dt><dd>To be assigned on ticket creation</dd>
+      <dt>TFS ID</dt><dd>To be assigned at scheduling</dd>
+      <dt>Control</dt><dd>Draft — not yet signed off</dd>
+    </dl>
+
+    <h3><span class="n">0.2</span><span>Signoff</span></h3>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Nature of signoff</th><th>Role</th><th>Person</th><th>Signature</th><th>Date</th></tr></thead>
+        <tbody>
+          <tr><td>Author</td><td>Business Analyst</td><td>Abdul Raqeeb Khatri</td><td></td><td></td></tr>
+          <tr><td>Reviewer</td><td>Development Lead</td><td></td><td></td><td></td></tr>
+          <tr><td>Reviewer</td><td>SQA Lead</td><td></td><td></td><td></td></tr>
+          <tr><td>Approver</td><td>Support Manager</td><td></td><td></td><td></td></tr>
+          <tr><td>Approver</td><td>Portal Owner</td><td></td><td></td><td></td></tr>
+        </tbody>
+        <caption>Internal enhancement — no client review or client signoff rows required.</caption>
+      </table>
+    </div>
+
+    <h3><span class="n">0.3</span><span>Change record</span></h3>
+    <div class="tw">
+      <table>
+        <thead><tr><th class="mono">Date</th><th class="mono">Version</th><th>Author</th><th>Change details</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">2026-09-02</td><td class="mono">0.1</td><td>A. Khatri</td><td>Initial draft. Model, screens, validation, migration and effort derived from analysis of the existing combined flow document.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ═══════════════ 1. INTRODUCTION ═══════════════ -->
+  <section id="s1">
+    <h2><span class="n">1</span><span>Introduction</span></h2>
+
+    <p class="lede">Today the rules that govern which statuses a ticket may hold live in a static HTML document, <code>project_category_status_flow_combined.html</code>, maintained by hand. Nothing in the portal reads it. It is a description of intent, not an enforcement mechanism, and changing it changes nothing.</p>
+
+    <p>This specification replaces that document with a <strong>Status Flows</strong> screen under the portal's Administration tab. Support leads gain the ability to define, edit and retire the statuses available to each project and category — and the permitted movement between them — with changes taking effect across the portal on publish, with no code release.</p>
+
+    <h3><span class="n">1.1</span><span>What the existing document encodes</span></h3>
+
+    <p>The source document was analysed programmatically. Its structure is a three-level tree whose leaves obey one rule, stated in the document itself:</p>
+
+    <pre><b>Final allowed statuses</b> = Project allowable statuses <b>∩</b> Category allowable statuses</pre>
+
+    <p>That rule holds on <strong>every one of the 84 project/category branches without a single exception</strong>. The document therefore contains no per-branch data at all — only two flat lists per entity, from which all 1,987 rows are derived.</p>
+
+    <div class="tw">
+      <table>
+        <thead><tr><th>Measure</th><th class="mono">Count</th><th>Detail</th></tr></thead>
+        <tbody>
+          <tr><td>Projects listed</td><td class="num">14</td><td>9 carry branches; 5 have none</td></tr>
+          <tr><td>Projects with no valid combinations</td><td class="num">5</td><td>Contoso ERP, TradeDesk Web API, TradeDesk Web Portal V1, TradeDesk Web Portal V2, Old Projects&nbsp;-&nbsp;Inactive</td></tr>
+          <tr><td>Categories</td><td class="num">15</td><td>Bug through Task</td></tr>
+          <tr><td>Distinct statuses</td><td class="num">31</td><td>23 numbered, 8 unnumbered</td></tr>
+          <tr><td>Project/category branches</td><td class="num">84</td><td>9 projects × their categories</td></tr>
+          <tr><td>Valid project/category/status rows</td><td class="num">1,987</td><td>Fully derived from the intersection rule</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note">
+      <span class="lbl">Correction to the source document</span>
+      <p>The source header reports <strong>15 category status profiles</strong> and <strong>14 projects</strong>. Both figures overstate the real configuration surface. There are only <strong>4 distinct category status sets</strong> shared across the 15 categories, and <strong>4 distinct project status sets</strong> across the 9 active projects. Section&nbsp;3.2 builds on this; Appendix&nbsp;A lists the sets in full.</p>
+    </div>
+
+    <h3><span class="n">1.2</span><span>Scope of this document</span></h3>
+    <p>This document is written to be implementable on any stack. It defines the logical data model, the resolution algorithm, the validation rules, the operation contract and the screen behaviour. It deliberately names no framework, ORM, routing convention or component library — those choices belong to the development team.</p>
+  </section>
+
+  <!-- ═══════════════ 2. REQUIREMENTS ═══════════════ -->
+  <section id="s2">
+    <h2><span class="n">2</span><span>Requirements</span></h2>
+
+    <h3><span class="n">2.1</span><span>Functional requirements</span></h3>
+
+    <div class="req"><span class="id">FR-01</span><div><p>An administrator can create, rename, reorder, recolour and retire statuses in a central catalog.</p><p class="sub">Retiring is soft — a retired status stops appearing in pickers but remains readable on historical tickets.</p></div></div>
+    <div class="req"><span class="id">FR-02</span><div><p>An administrator can create, rename, reorder and retire categories.</p></div></div>
+    <div class="req"><span class="id">FR-03</span><div><p>An administrator can define which statuses a project permits, and which statuses a category permits.</p><p class="sub">Project names remain read-only, sourced from the portal's existing project register. Only the status permissions are editable here.</p></div></div>
+    <div class="req"><span class="id">FR-04</span><div><p>Permission sets are expressed as named, reusable <strong>status profiles</strong> rather than per-entity lists, with a per-entity override for genuine exceptions.</p></div></div>
+    <div class="req"><span class="id">FR-05</span><div><p>An administrator can define permitted movement between statuses — a transition graph — per category.</p></div></div>
+    <div class="req"><span class="id">FR-06</span><div><p>An administrator can override a category's transition graph for a single project, without forking the base graph.</p></div></div>
+    <div class="req"><span class="id">FR-07</span><div><p>A transition can carry <strong>condition gates</strong>: data that must be present on the ticket before the move is permitted, with an administrator-authored message shown when it is not.</p></div></div>
+    <div class="req"><span class="id">FR-08</span><div><p>Edits accumulate in an unpublished draft. Nothing takes effect until the draft is published.</p></div></div>
+    <div class="req"><span class="id">FR-09</span><div><p>Publishing runs a validator across every branch and reports both blocking errors and warnings, including a count of live tickets affected, before any change goes live.</p></div></div>
+    <div class="req"><span class="id">FR-10</span><div><p>Every publish is a numbered version. An administrator can view the difference between any two versions and roll back to an earlier one.</p></div></div>
+    <div class="req"><span class="id">FR-11</span><div><p>An administrator can view the flow as an editable grid and as an editable node diagram, over the same draft.</p></div></div>
+    <div class="req"><span class="id">FR-12</span><div><p>An administrator can copy a transition graph from one category to others, apply a single edit across several categories at once, and export or import the whole configuration as a file.</p></div></div>
+    <div class="req"><span class="id">FR-13</span><div><p>A ticket's status picker offers only the statuses legally reachable from its current status, for its project and category.</p></div></div>
+    <div class="req"><span class="id">FR-14</span><div><p>The same rules are enforced on save, server-side, regardless of what the client submitted — including for programmatic callers.</p></div></div>
+    <div class="req"><span class="id">FR-15</span><div><p>A read-only Overview reproduces the current combined document's tree, generated live from published configuration.</p></div></div>
+    <div class="req"><span class="id">FR-16</span><div><p>Every configuration change is attributed to a user with a timestamp and a before/after record.</p></div></div>
+
+    <h3><span class="n">2.2</span><span>Non-functional requirements</span></h3>
+    <div class="req"><span class="id">NFR-01</span><div><p>Resolving the legal next statuses for a ticket must not add a measurable delay to ticket page load. The published configuration is small enough to hold in memory in full.</p></div></div>
+    <div class="req"><span class="id">NFR-02</span><div><p>Publishing is atomic. A reader never observes a half-applied configuration.</p></div></div>
+    <div class="req"><span class="id">NFR-03</span><div><p>The Status Flows tab is visible only to holders of a dedicated administration permission, separate from general portal admin.</p></div></div>
+    <div class="req"><span class="id">NFR-04</span><div><p>Screens follow the portal's existing Administration layout, navigation and control conventions. No new visual language is introduced.</p></div></div>
+    <div class="req"><span class="id">NFR-05</span><div><p>The grid must remain usable at the current maximum of 31&nbsp;×&nbsp;31 cells, and must not degrade badly as statuses are added.</p></div></div>
+
+    <h3><span class="n">2.3</span><span>Additional considerations</span></h3>
+    <ul>
+      <li><strong>Existing automation writes statuses.</strong> The <code>ticket-auto-updater</code> and <code>ticket-watchlist-updater</code> tools change ticket statuses programmatically. Once transitions are enforced, calls that were previously accepted may be rejected. These tools must receive a machine-readable rejection payload (§5.8), and their owners must be notified before the first restrictive publish.</li>
+      <li><strong>Reporting depends on status names.</strong> <code>average-days-in-status</code> and <code>weekly-ticket-status-reporter</code> group by status. Renaming a status must not orphan historical report data, which is why status identity is an immutable surrogate key and never the display label (§5.1).</li>
+      <li><strong>The source document remains the reference until v1 is published.</strong> After that it should be deleted rather than left to drift, with the Overview screen taking its place.</li>
+    </ul>
+  </section>
+
+  <!-- ═══════════════ 3. SOLUTION PROPOSAL ═══════════════ -->
+  <section id="s3">
+    <h2><span class="n">3</span><span>Solution Proposal</span></h2>
+
+    <h3><span class="n">3.1</span><span>Concept</span></h3>
+    <p>A configuration module with three layers:</p>
+    <ol class="body">
+      <li><strong>Catalogs</strong> — the vocabulary: statuses, categories, and the reusable status profiles that express permission sets.</li>
+      <li><strong>Flows</strong> — the transition graph, authored once per category and inherited by every project, with targeted per-project overrides where a project genuinely differs.</li>
+      <li><strong>Governance</strong> — draft, validate, impact-report, publish, version, diff, roll back, audit.</li>
+    </ol>
+    <p>Enforcement is a single resolver function consulted by the ticket screens and the API alike, so there is exactly one place where the rules live.</p>
+
+    <h3><span class="n">3.2</span><span>Why status profiles, not per-entity lists</span></h3>
+
+    <p>The obvious model gives every project and every category its own list of permitted statuses — 24 lists to maintain. The data shows this would be almost entirely duplication. The 15 categories resolve to just 4 distinct sets, and the 9 active projects to 4:</p>
+
+    <div class="tw">
+      <table>
+        <thead><tr><th>Profile</th><th class="mono">Size</th><th>Assigned to</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">CP1</td><td class="num">31</td><td>Bug, Crystal or Confirms, Enhancement, Performance, Task</td></tr>
+          <tr><td class="mono">CP2</td><td class="num">25</td><td>Non SaaS Release, SaaS Release</td></tr>
+          <tr><td class="mono">CP3</td><td class="num">22</td><td>Config Script (Schema Fix), Data Audit, Data Script, Knowledge Transfer, Non SaaS Cloud Management, OLAP, SaaS Cloud Management</td></tr>
+          <tr><td class="mono">CP4</td><td class="num">10</td><td>Question</td></tr>
+          <tr><td class="mono">PP1</td><td class="num">31</td><td>TradeDesk Client Server, TradeDesk Web Portal V4, Output Formats, REST API, SalesHub, Smart Forms</td></tr>
+          <tr><td class="mono">PP2</td><td class="num">22</td><td>Business Modeling</td></tr>
+          <tr><td class="mono">PP3</td><td class="num">18</td><td>Internal IT Infrastructure</td></tr>
+          <tr><td class="mono">PP4</td><td class="num">13</td><td>Help &amp; KB</td></tr>
+        </tbody>
+        <caption>Eight profiles replace twenty-four hand-maintained lists. Membership is listed in Appendix&nbsp;A.2.</caption>
+      </table>
+    </div>
+
+    <p>The practical consequence: adding a status to the five development-style categories is <em>one</em> edit to CP1, not five. Profiles also make intent legible — "Question uses the short intake profile" reads better than an opaque ten-item checklist.</p>
+
+    <p>A project or category may <strong>detach</strong> from its profile to hold a bespoke set. Detaching is explicit and flagged in the UI, so drift is visible rather than accidental.</p>
+
+    <h3><span class="n">3.3</span><span>Why transitions are authored per category, not per branch</span></h3>
+
+    <p>Authoring a graph for each of the 84 branches would be unmaintainable — adding one status would mean 84 edits. Authoring one graph per category and letting the project's profile filter it gives 15 graphs and consistent behaviour. But filtering a graph can break it, and this is not hypothetical:</p>
+
+    <div class="note err">
+      <span class="lbl">The dead-end problem</span>
+      <p><strong>Help &amp; KB</strong> does not permit <code>09 - Scheduling</code>. If the <strong>Knowledge Transfer</strong> base graph routes <code>08 - Pending Client Approval → 09 - Scheduling → BS Queue</code>, then on Help&nbsp;&amp;&nbsp;KB the middle node disappears and <code>08</code> has no legal exit. A ticket reaching it is stuck with an empty status picker.</p>
+    </div>
+
+    <p>The design resolves this with <strong>delta overrides</strong>: a branch stores only the edges it adds or removes relative to its category's base graph. It continues to inherit every other base-graph improvement. The validator detects the dead end and the administrator adds one override edge.</p>
+
+    <figure>
+      <div class="fw">
+        <svg viewBox="0 0 1000 232" role="img" aria-label="Three panels: the base Knowledge Transfer graph routes 08 to 09 to BS Queue; filtering it for Help and KB removes 09 and leaves 08 with no exit; a single override edge from 08 to BS Queue restores a legal path.">
+          <line class="dgrp" x1="342" y1="16" x2="342" y2="216"></line>
+          <line class="dgrp" x1="676" y1="16" x2="676" y2="216"></line>
+
+          <!-- Panel 1 -->
+          <text class="dt-h" x="16" y="30">1 · BASE GRAPH (CATEGORY)</text>
+          <text class="dt-s" x="16" y="48">Knowledge Transfer</text>
+          <rect class="dbox-a" x="16"  y="106" width="86" height="38" rx="6"></rect>
+          <text class="dt" x="59"  y="130" text-anchor="middle">08</text>
+          <rect class="dbox-a" x="130" y="106" width="86" height="38" rx="6"></rect>
+          <text class="dt" x="173" y="130" text-anchor="middle">09</text>
+          <rect class="dbox-a" x="244" y="106" width="86" height="38" rx="6"></rect>
+          <text class="dt" x="287" y="130" text-anchor="middle">BS Queue</text>
+          <path class="dln" d="M102 125 H124" marker-end="url(#ah)"></path>
+          <path class="dln" d="M216 125 H238" marker-end="url(#ah)"></path>
+          <text class="dt-s" x="16" y="178">Both edges authored once,</text>
+          <text class="dt-s" x="16" y="192">inherited by all 7 projects.</text>
+
+          <!-- Panel 2 -->
+          <text class="dt-h" x="360" y="30">2 · FILTERED FOR HELP &amp; KB</text>
+          <text class="dt-s" x="360" y="48">09 not in project profile</text>
+          <rect class="dbox-e" x="360" y="106" width="86" height="38" rx="6"></rect>
+          <text class="dt" x="403" y="130" text-anchor="middle">08</text>
+          <rect class="dbox-x" x="474" y="106" width="86" height="38" rx="6"></rect>
+          <text class="dt-s" x="517" y="130" text-anchor="middle">09</text>
+          <line class="dln-e" x1="486" y1="116" x2="548" y2="134"></line>
+          <line class="dln-e" x1="548" y1="116" x2="486" y2="134"></line>
+          <rect class="dbox" x="588" y="106" width="86" height="38" rx="6"></rect>
+          <text class="dt" x="631" y="130" text-anchor="middle">BS Queue</text>
+          <path class="dln-e" d="M446 125 H468"></path>
+          <text class="dt-s" x="360" y="178" fill="currentColor">08 has no legal exit —</text>
+          <text class="dt-s" x="360" y="192" fill="currentColor">validator raises E1, blocking.</text>
+
+          <!-- Panel 3 -->
+          <text class="dt-h" x="694" y="30">3 · WITH DELTA OVERRIDE</text>
+          <text class="dt-s" x="694" y="48">one added edge, base untouched</text>
+          <rect class="dbox-k" x="694" y="106" width="86" height="38" rx="6"></rect>
+          <text class="dt" x="737" y="130" text-anchor="middle">08</text>
+          <rect class="dbox-k" x="898" y="106" width="86" height="38" rx="6"></rect>
+          <text class="dt" x="941" y="130" text-anchor="middle">BS Queue</text>
+          <path class="dln-k" d="M780 125 H892" marker-end="url(#ahk)"></path>
+          <text class="dt-s" x="806" y="118" text-anchor="middle" fill="currentColor">ADD</text>
+          <text class="dt-s" x="694" y="178" fill="currentColor">Stored as one delta row on</text>
+          <text class="dt-s" x="694" y="192" fill="currentColor">Help &amp; KB → Knowledge Transfer.</text>
+
+          <defs>
+            <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M0 0 L10 5 L0 10 z" fill="currentColor"></path>
+            </marker>
+            <marker id="ahk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M0 0 L10 5 L0 10 z" fill="var(--ok)"></path>
+            </marker>
+          </defs>
+        </svg>
+      </div>
+      <figcaption><b>Figure 1</b> — Filtering a shared graph by a project's permitted statuses can strand a node. A delta override repairs the single branch without forking the category's graph or affecting the other six projects that use it.</figcaption>
+    </figure>
+
+    <h3><span class="n">3.4</span><span>In scope</span></h3>
+    <ul>
+      <li>Status catalog, category catalog and status profile management</li>
+      <li>Project and category permission assignment</li>
+      <li>Category-level transition graphs with per-branch delta overrides</li>
+      <li>Condition gates on transitions</li>
+      <li>Grid and node-diagram editors over a shared draft</li>
+      <li>Clone, bulk-apply, export and import</li>
+      <li>Draft, validation, impact report, publish, version diff, rollback, audit</li>
+      <li>Ticket-side enforcement in the UI and on save, including programmatic callers</li>
+      <li>Read-only Overview replacing the static combined document</li>
+    </ul>
+
+    <h3><span class="n">3.5</span><span>Out of scope</span></h3>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Excluded</th><th>Reason</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Role-gated transitions</strong> — restricting an edge to specific roles</td><td>Not requested for this phase. See the note below: the schema must still leave room for it.</td></tr>
+          <tr><td>Service-level or ageing rules driven by status</td><td>Separate concern; belongs with SLA configuration.</td></tr>
+          <tr><td>Automatic status changes (time-based or event-based)</td><td>This module governs what is <em>permitted</em>, not what is <em>triggered</em>.</td></tr>
+          <tr><td>Per-client or per-contract flow variation</td><td>No evidence of this requirement in the current data.</td></tr>
+          <tr><td>Editing the project register itself</td><td>Projects are owned by the existing portal administration.</td></tr>
+          <tr><td>Migrating historical ticket status values</td><td>History is preserved as recorded; §5.7 covers grandfathering.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note warn">
+      <span class="lbl">Recommendation on an excluded item</span>
+      <p>Role-gating was not selected for this phase, but it is the most likely next request for a transition graph — <code>15 - SQA Verified Ready for Merge</code> and <code>21 - Promote to Live</code> are obvious candidates for restriction. The transition table should therefore carry a nullable <code>allowed_role_ids</code> column from the first migration, left unpopulated and unread. It costs nothing now and avoids a schema migration against live configuration later.</p>
+    </div>
+  </section>
+
+  <!-- ═══════════════ 4. DESIGN PROPOSAL ═══════════════ -->
+  <section id="s4">
+    <h2><span class="n">4</span><span>Design Proposal</span></h2>
+
+    <p>All wireframes below are structural, not visual. They show information hierarchy, control placement and state encoding. Type, spacing, colour and control styling must come from the portal's existing Administration screens.</p>
+
+    <h3><span class="n">4.1</span><span>Navigation placement</span></h3>
+
+    <p><strong>Status Flows</strong> becomes a top-level entry in the Administration tab's navigation, alongside the existing entries, gated on the permission in NFR-03. Within it, four sub-tabs in this order:</p>
+
+    <div class="tw">
+      <table>
+        <thead><tr><th>Sub-tab</th><th>Purpose</th><th>Default landing</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Overview</strong></td><td>Read-only published tree. What is live right now.</td><td>Yes</td></tr>
+          <tr><td><strong>Flow Editor</strong></td><td>Author transitions and conditions for a category or a branch.</td><td>—</td></tr>
+          <tr><td><strong>Catalogs</strong></td><td>Statuses, Profiles, Categories, Projects.</td><td>—</td></tr>
+          <tr><td><strong>Publish &amp; History</strong></td><td>Draft contents, validation, impact report, versions, rollback, export/import.</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>Overview lands first deliberately: the most common visit is someone checking what the rules currently are, not changing them. A persistent draft indicator sits in the sub-tab strip whenever an unpublished draft exists, so no one edits in ignorance of pending changes.</p>
+
+    <h3><span class="n">4.2</span><span>Overview</span></h3>
+
+    <p>A live rebuild of the existing combined document — same three-level tree, same summary tiles, same search and expand/collapse. Anyone who reads the current document can read this without instruction, which is the point.</p>
+
+    <div class="wf">
+      <div class="wf-bar"><span class="crumb">Administration › Status Flows</span></div>
+      <div class="wf-tabs">
+        <span class="wf-tab on">Overview</span><span class="wf-tab">Flow Editor</span><span class="wf-tab">Catalogs</span><span class="wf-tab">Publish &amp; History</span>
+        <span style="margin-left:auto;padding:6px 4px"><span class="pill p-warn">Draft v8 · 6 changes</span></span>
+      </div>
+      <div class="wf-body">
+        <div class="tiles">
+          <div class="tile"><b>9</b><span>active projects</span></div>
+          <div class="tile"><b>15</b><span>categories</span></div>
+          <div class="tile"><b>84</b><span>branches</span></div>
+          <div class="tile"><b>1,987</b><span>valid rows</span></div>
+          <div class="tile"><b>8</b><span>status profiles</span></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+          <span class="btn" style="flex:1;min-width:180px;text-align:left;color:var(--muted)">Search project, category or status…</span>
+          <span class="btn">Expand all</span><span class="btn">Collapse all</span>
+          <span class="btn">Show 5 empty projects</span>
+        </div>
+        <div class="wf-tree">
+          <div class="lv1">▾ Help &amp; KB <span class="pill p-info">1 category</span> <span class="pill p-in">PP4 · 13</span></div>
+          <div class="lv2">▾ Knowledge Transfer <span class="pill p-info">13 statuses</span> <span class="pill p-in">CP3 · 22</span> <span class="pill p-ovr">1 override</span></div>
+          <div class="lv3">01 - New → 02 - Initial Review → 03 - Clarification Required → 04 - Scoping → 08 - Pending Client Approval → BS Queue → …</div>
+          <div class="lv1">▸ Business Modeling <span class="pill p-info">15 categories</span> <span class="pill p-in">PP2 · 22</span></div>
+          <div class="lv1">▸ SalesHub <span class="pill p-info">13 categories</span> <span class="pill p-in">PP1 · 31</span></div>
+        </div>
+      </div>
+    </div>
+    <figcaption><b>Wireframe 1</b> — Overview. Profile badges (<span class="pill p-in">PP4 · 13</span>) and override badges (<span class="pill p-ovr">1 override</span>) are the only additions to the existing document's structure; both are new information the static document could not carry.</figcaption>
+
+    <p>Two behaviours differ from the static document:</p>
+    <ul>
+      <li>The five projects with no valid combinations are <strong>hidden behind a toggle</strong> rather than rendered as empty branches. They are configuration facts, not content.</li>
+      <li>Each leaf shows statuses in <strong>transition order where the graph is linear</strong>, falling back to catalog sort order where it branches. The static document could only ever show a sorted list.</li>
+    </ul>
+
+    <h3><span class="n">4.3</span><span>Flow Editor</span></h3>
+
+    <p>The working surface. A left tree selects the scope; the right pane edits it in one of two views over the same draft state.</p>
+
+    <h4>Scope selection</h4>
+    <p>Selecting a <strong>category</strong> edits its base graph, affecting every project that uses it. Selecting a <strong>project under a category</strong> edits that branch's deltas only. The header states which of the two is in effect, because the blast radius differs enormously and the two must never be confusable.</p>
+
+    <div class="wf">
+      <div class="wf-bar"><span class="crumb">Administration › Status Flows › Flow Editor</span></div>
+      <div class="wf-cols">
+        <div class="wf-side">
+          <p class="wf-h">Scope</p>
+          <div class="wf-tree">
+            <div class="lv1">▾ Knowledge Transfer</div>
+            <div class="lv2"><span class="sel">Base graph</span></div>
+            <div class="lv2">Business Modeling</div>
+            <div class="lv2">TradeDesk Client Server</div>
+            <div class="lv2">TradeDesk Web Portal V4</div>
+            <div class="lv2" style="color:var(--ovr)">Help &amp; KB ⟡</div>
+            <div class="lv2">REST API</div>
+            <div class="lv2">SalesHub</div>
+            <div class="lv2">Smart Forms</div>
+            <div class="lv1">▸ Bug</div>
+            <div class="lv1">▸ Enhancement</div>
+            <div class="lv1">▸ Question</div>
+          </div>
+          <p class="wf-h" style="margin-top:16px">Legend</p>
+          <div style="font-size:11px;color:var(--muted);line-height:1.7">⟡ branch has overrides<br>A category's children are the projects that offer it. Selecting <em>Base graph</em> edits all of them at once.</div>
+        </div>
+        <div class="wf-main">
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
+            <strong style="font-family:var(--disp);font-size:15px">Knowledge Transfer — base graph</strong>
+            <span class="pill p-warn">affects all 7 branches using this category</span>
+            <span style="margin-left:auto;display:flex;gap:4px">
+              <span class="btn pri">Grid</span><span class="btn">Diagram</span>
+            </span>
+          </div>
+          <div style="overflow-x:auto">
+            <table class="mx">
+              <thead>
+                <tr>
+                  <th style="width:auto"></th>
+                  <th><span>01 New</span></th><th><span>02 Init Review</span></th><th><span>03 Clarif Req</span></th>
+                  <th><span>04 Scoping</span></th><th><span>09 Scheduling</span></th><th><span>BS Queue</span></th>
+                  <th><span>Completed</span></th><th><span>Closed</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><th>01 - New</th>
+                  <td class="c c-dg">—</td><td class="c c-base">✓</td><td class="c c-base">✓</td><td class="c c-no"></td><td class="c c-no"></td><td class="c c-no"></td><td class="c c-no"></td><td class="c c-base">✓</td></tr>
+                <tr><th>02 - Initial Review</th>
+                  <td class="c c-no"></td><td class="c c-dg">—</td><td class="c c-base">✓</td><td class="c c-base">✓</td><td class="c c-no"></td><td class="c c-no"></td><td class="c c-no"></td><td class="c c-base">✓</td></tr>
+                <tr><th>03 - Clarification Required</th>
+                  <td class="c c-no"></td><td class="c c-base">✓</td><td class="c c-dg">—</td><td class="c c-base">✓</td><td class="c c-no"></td><td class="c c-no"></td><td class="c c-no"></td><td class="c c-base">✓</td></tr>
+                <tr><th>04 - Scoping</th>
+                  <td class="c c-no"></td><td class="c c-no"></td><td class="c c-base">✓</td><td class="c c-dg">—</td><td class="c c-cond">⚙</td><td class="c c-no"></td><td class="c c-no"></td><td class="c c-base">✓</td></tr>
+                <tr><th>09 - Scheduling</th>
+                  <td class="c c-no"></td><td class="c c-no"></td><td class="c c-no"></td><td class="c c-no"></td><td class="c c-dg">—</td><td class="c c-base">✓</td><td class="c c-no"></td><td class="c c-base">✓</td></tr>
+                <tr><th>BS Queue</th>
+                  <td class="c c-no"></td><td class="c c-no"></td><td class="c c-no"></td><td class="c c-no"></td><td class="c c-no"></td><td class="c c-dg">—</td><td class="c c-base">✓</td><td class="c c-base">✓</td></tr>
+                <tr><th>Completed</th>
+                  <td class="c c-no"></td><td class="c c-no"></td><td class="c c-no"></td><td class="c c-no"></td><td class="c c-no"></td><td class="c c-no"></td><td class="c c-dg">—</td><td class="c c-base">✓</td></tr>
+                <tr><th>Closed</th>
+                  <td class="c c-no"></td><td class="c c-no"></td><td class="c c-no"></td><td class="c c-no"></td><td class="c c-no"></td><td class="c c-no"></td><td class="c c-no"></td><td class="c c-dg">—</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="legend">
+            <span><i class="c-base">✓</i>allowed (base)</span>
+            <span><i class="c-add">+</i>added by override</span>
+            <span><i class="c-rem">✕</i>removed by override</span>
+            <span><i class="c-cond">⚙</i>gated by condition</span>
+            <span><i class="c-out"></i>status not in this branch</span>
+            <span><i class="c-dg">—</i>self (blocked)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <figcaption><b>Wireframe 2</b> — Flow Editor, grid view. Rows are the status moving <em>from</em>, columns the status moving <em>to</em>. Truncated to 8 statuses here; the live grid is up to 31&nbsp;×&nbsp;31.</figcaption>
+
+    <h4>Grid view</h4>
+    <p>Six cell states, as in the legend above. Behaviour:</p>
+    <ul>
+      <li>Row and column headers are <strong>sticky</strong> on both axes. Without this the grid is unusable at 31 columns.</li>
+      <li>Clicking a cell toggles the edge. Clicking a <strong>row header label</strong> opens a focused panel — "From <code>04 - Scoping</code>, allow →" with a checkbox list. This is the primary editing affordance; most administrators will never touch an individual cell.</li>
+      <li>Shift-click extends a selection along a row or column for bulk toggling.</li>
+      <li>The diagonal is permanently blocked. A status may not transition to itself.</li>
+      <li>When a <strong>branch</strong> is selected, statuses outside that branch's membership render hatched and are not clickable, with a tooltip naming which profile excludes them.</li>
+      <li>A cell carrying a condition shows <span class="pill p-warn">⚙</span>; clicking the marker opens the condition editor rather than toggling the edge.</li>
+    </ul>
+
+    <h4>Diagram view</h4>
+    <p>The same draft as a directed node graph. The grid is faster for bulk edits; the diagram is where a dead end or an orphan is actually visible. Requirements:</p>
+    <ul>
+      <li>Nodes are draggable and positions persist per scope, so a deliberate layout survives revisits.</li>
+      <li>An automatic layout action arranges nodes by catalog sort order as a starting point.</li>
+      <li>Drawing an edge creates it; selecting an edge allows deletion or opening its conditions.</li>
+      <li>Validator findings are rendered <strong>on the graph</strong> — a dead-end node outlined in the error colour, an orphan in the warning colour — not merely listed beside it.</li>
+      <li>Initial statuses carry an entry marker; terminal statuses a distinct outline.</li>
+    </ul>
+
+    <h4>Condition editor</h4>
+    <p>Opens from a gated cell or a selected edge. A condition set is an <strong>AND-ed list of predicates</strong> on ticket fields, plus the message shown when the move is blocked. Deliberately not a general rule engine — no OR, no nesting, no grouping. If a genuine need for disjunction appears, it is a separate change with its own specification.</p>
+
+    <div class="wf">
+      <div class="wf-bar"><span class="crumb">Condition gate · 08 - Pending Client Approval → 09 - Scheduling</span></div>
+      <div class="wf-body">
+        <p class="wf-h">All of these must be true</p>
+        <div class="tw" style="margin-bottom:12px">
+          <table>
+            <thead><tr><th>Field</th><th>Operator</th><th>Value</th><th></th></tr></thead>
+            <tbody>
+              <tr><td>Estimated hours</td><td class="mono">is set</td><td class="mono">—</td><td><span class="btn">Remove</span></td></tr>
+              <tr><td>Client approval date</td><td class="mono">is set</td><td class="mono">—</td><td><span class="btn">Remove</span></td></tr>
+              <tr><td>Estimated hours</td><td class="mono">&gt;</td><td class="mono">0</td><td><span class="btn">Remove</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <span class="btn">Add condition</span>
+        <p class="wf-h" style="margin-top:16px">Message when blocked</p>
+        <div class="btn" style="display:block;text-align:left;color:var(--ink-2)">Set estimated hours and record the client approval date before scheduling.</div>
+        <div style="margin-top:14px;display:flex;gap:6px"><span class="btn pri">Save to draft</span><span class="btn">Cancel</span></div>
+      </div>
+    </div>
+    <figcaption><b>Wireframe 3</b> — Condition editor. Operators are typed to the field: <code>is set</code>, <code>is not set</code>, <code>=</code>, <code>≠</code>, <code>&gt;</code>, <code>&lt;</code>, <code>in</code>. The blocked message is required — a gate with no explanation is a support ticket waiting to happen.</figcaption>
+
+    <h3><span class="n">4.4</span><span>Catalogs</span></h3>
+
+    <p>Four tables behind sub-navigation. All edits write to the draft.</p>
+
+    <div class="tw">
+      <table>
+        <thead><tr><th>Catalog</th><th>Columns</th><th>Actions</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>Statuses</strong></td>
+            <td>Display label, code, sort order, colour, Initial, Terminal, Active, used-by-profiles count, open-tickets count</td>
+            <td>Add, inline edit, drag to reorder, retire, restore</td>
+          </tr>
+          <tr>
+            <td><strong>Profiles</strong></td>
+            <td>Name, kind (project or category), size, assigned-to count</td>
+            <td>Add, edit membership, clone, rename, delete when unassigned</td>
+          </tr>
+          <tr>
+            <td><strong>Categories</strong></td>
+            <td>Name, sort order, assigned profile, base graph edge count, Active</td>
+            <td>Add, rename, reorder, reassign profile, detach to custom, retire</td>
+          </tr>
+          <tr>
+            <td><strong>Projects</strong></td>
+            <td>Name <em>(read-only)</em>, assigned profile, branch count, Active</td>
+            <td>Reassign profile, detach to custom. No add or rename.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>Profile membership is edited as a checklist against the full status catalog, with a live count and a diff strip showing what this edit changes relative to the published version. Two guards:</p>
+    <ul>
+      <li>Removing a status from a profile shows, before the change is accepted into the draft, how many branches and open tickets it affects.</li>
+      <li>Retiring a status that any active profile still includes is refused, naming the profiles. Remove it from the profiles first.</li>
+    </ul>
+
+    <h3><span class="n">4.5</span><span>Publish &amp; History</span></h3>
+
+    <p>The gate between editing and reality. Three regions: the draft's change list, the validation and impact report, and the version history.</p>
+
+    <div class="wf">
+      <div class="wf-bar"><span class="crumb">Administration › Status Flows › Publish &amp; History</span></div>
+      <div class="wf-body">
+        <div style="display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:4px">
+          <strong style="font-family:var(--disp);font-size:15px">Draft v8</strong>
+          <span style="font-size:12px;color:var(--muted)">6 changes · last edited by A. Khatri, 2 minutes ago</span>
+          <span style="margin-left:auto;display:flex;gap:6px"><span class="btn">Discard draft</span><span class="btn">Validate</span><span class="btn pri">Publish…</span></span>
+        </div>
+        <hr class="sp" style="margin:12px 0">
+        <p class="wf-h">Validation — 1 blocking, 2 warnings</p>
+        <div class="tw">
+          <table>
+            <thead><tr><th>Severity</th><th>Rule</th><th>Scope</th><th>Finding</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><span class="pill p-block">Blocking</span></td><td class="mono">E1</td>
+                <td>Help &amp; KB → Knowledge Transfer</td>
+                <td><code>08 - Pending Client Approval</code> has no legal exit. <a href="#s4">Fix in Flow Editor</a></td>
+              </tr>
+              <tr>
+                <td><span class="pill p-warn">Warning</span></td><td class="mono">W5</td>
+                <td>SalesHub → Question</td>
+                <td>47 open tickets sit in <code>06 - Extensive Scoping</code>, which this draft removes. They will be grandfathered. <a href="#s4">View tickets</a></td>
+              </tr>
+              <tr>
+                <td><span class="pill p-warn">Warning</span></td><td class="mono">W1</td>
+                <td>Bug (base graph)</td>
+                <td><code>05 - Unable to Replicate</code> has no inbound edges and is not an initial status.</td>
+              </tr>
+              <tr>
+                <td><span class="pill p-info">Info</span></td><td class="mono">I1</td>
+                <td>5 projects</td>
+                <td>No categories assigned, so no valid combinations. Expected.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note err" style="margin-top:14px">
+          <span class="lbl">Publish blocked</span>
+          <p style="margin:0">Resolve the blocking finding before publishing. Warnings require acknowledgement but do not block.</p>
+        </div>
+        <p class="wf-h" style="margin-top:18px">Version history</p>
+        <div class="tw">
+          <table>
+            <thead><tr><th class="mono">Ver</th><th>Published</th><th>By</th><th>Note</th><th>Changes</th><th></th></tr></thead>
+            <tbody>
+              <tr><td class="mono">v7</td><td class="mono">2026-08-24 14:02</td><td>A. Khatri</td><td>Tighten Question intake</td><td class="num">4</td><td><span class="btn">Diff</span> <span class="btn">Roll back</span></td></tr>
+              <tr><td class="mono">v6</td><td class="mono">2026-08-11 09:40</td><td>P. Patel</td><td>Add OLAP to CP3</td><td class="num">1</td><td><span class="btn">Diff</span> <span class="btn">Roll back</span></td></tr>
+              <tr><td class="mono">v1</td><td class="mono">2026-07-01 08:00</td><td>System</td><td>Seeded from combined flow document</td><td class="num">—</td><td><span class="btn">Diff</span> <span class="btn dis">Roll back</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <figcaption><b>Wireframe 4</b> — Publish &amp; History. Every finding links to the exact scope that produced it; a report that states a problem without navigating to it will be ignored.</figcaption>
+
+    <p>The publish confirmation restates the counts and requires explicit acknowledgement of each warning class before the action is enabled. A publish note is required — an unexplained version is useless in a rollback decision six weeks later.</p>
+
+    <h4>Draft concurrency</h4>
+    <p>There is <strong>one draft</strong>, shared, not one per administrator. Concurrent independent drafts over a graph would require merge resolution that nobody wants to build or use. The draft carries a visible ownership strip naming the last editor and time, and a second administrator opening the editor sees a notice that an unpublished draft is in progress. Edits are not locked — the strip is social, not technical — but the information is always present.</p>
+
+    <h3><span class="n">4.6</span><span>Ticket-side behaviour</span></h3>
+
+    <p>Three changes on the ticket screen:</p>
+    <ul>
+      <li><strong>The status picker is filtered.</strong> It offers the current status plus the legal next statuses. Statuses excluded by a condition gate are shown disabled with the gate's message as the reason, rather than hidden — a support agent needs to know the move exists and what unblocks it.</li>
+      <li><strong>Changing project or category re-resolves.</strong> If the current status is not in the new membership, the save is held and a status must be chosen from the new set in the same action.</li>
+      <li><strong>Grandfathered tickets are recoverable.</strong> A ticket sitting in a status that a later publish made illegal keeps that status and displays a banner. The picker then offers the branch's full membership as a one-time recovery, so the ticket is never trapped.</li>
+    </ul>
+
+    <div class="wf">
+      <div class="wf-bar"><span class="crumb">Ticket #10001 · SalesHub · Enhancement</span></div>
+      <div class="wf-body">
+        <div class="note warn" style="margin:0 0 14px">
+          <span class="lbl">Status no longer valid</span>
+          <p style="margin:0">This ticket is in <code>06 - Extensive Scoping</code>, which is no longer permitted for SalesHub → Enhancement. Choose a valid status to continue.</p>
+        </div>
+        <p class="wf-h">Status</p>
+        <div class="tw">
+          <table>
+            <tbody>
+              <tr><td style="width:26px">○</td><td><code>06 - Extensive Scoping</code></td><td style="color:var(--muted)">current — no longer permitted</td></tr>
+              <tr><td>●</td><td><code>07 - Estimating Effort</code></td><td style="color:var(--ok)">available</td></tr>
+              <tr><td>○</td><td><code>04 - Scoping</code></td><td style="color:var(--ok)">available</td></tr>
+              <tr><td style="opacity:.5">○</td><td style="opacity:.5"><code>09 - Scheduling</code></td><td style="color:var(--warn)">Set estimated hours and record the client approval date before scheduling.</td></tr>
+              <tr><td>○</td><td><code>Closed</code></td><td style="color:var(--ok)">available</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <figcaption><b>Wireframe 5</b> — Ticket status picker showing a grandfathered status, available transitions, and a condition-gated option that states its own unblocking requirement.</figcaption>
+
+    <h3><span class="n">4.7</span><span>Design system notes</span></h3>
+    <ul>
+      <li>Reuse the portal's existing Administration page shell, sub-navigation pattern, table, form control and modal components without modification.</li>
+      <li>Status colours are administrator-chosen from a <strong>fixed palette</strong> that meets contrast requirements in the portal's themes. A free colour picker will produce unreadable badges.</li>
+      <li>Severity is encoded in shape as well as colour — the pill carries the word <em>Blocking</em>, <em>Warning</em> or <em>Info</em> — so findings remain distinguishable without colour perception.</li>
+      <li>The grid and diagram must be operable by keyboard: arrow keys to move the grid cursor, space to toggle, tab order following the visible layout.</li>
+      <li>Every wide surface — grid, diagram, tables — scrolls within its own container. The page body must never scroll horizontally.</li>
+    </ul>
+  </section>
+
+  <!-- ═══════════════ 5. TECHNICAL REQUIREMENTS ═══════════════ -->
+  <section id="s5">
+    <h2><span class="n">5</span><span>Technical Requirements</span></h2>
+
+    <h3><span class="n">5.1</span><span>Logical data model</span></h3>
+
+    <p>Entities are described logically. Types are indicative; naming and physical design follow the portal's existing conventions.</p>
+
+    <h4>Catalog entities — not version-scoped</h4>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Entity</th><th>Fields</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><code>status</code></td>
+            <td><code>status_id</code> PK surrogate · <code>display_label</code> · <code>code</code> nullable · <code>sort_order</code> · <code>colour_key</code> · <code>is_initial</code> · <code>is_terminal</code> · <code>is_active</code></td>
+            <td>See the warning below on <code>code</code>. <code>display_label</code> is unique among active rows; <code>status_id</code> is immutable and is what every other table and every historical ticket references.</td>
+          </tr>
+          <tr>
+            <td><code>category</code></td>
+            <td><code>category_id</code> PK · <code>name</code> · <code>sort_order</code> · <code>is_active</code></td>
+            <td>Managed here.</td>
+          </tr>
+          <tr>
+            <td><code>project</code></td>
+            <td><em>existing portal table</em> — referenced by <code>project_id</code> only</td>
+            <td>This module never writes to it.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note err">
+      <span class="lbl">Status code is not unique — do not key on it</span>
+      <p>Two codes are duplicated in the live data:</p>
+      <ul style="margin:8px 0 8px">
+        <li><code>06</code> is both <strong>Extensive Scoping</strong> and <strong>Considerable Research</strong></li>
+        <li><code>18</code> is both <strong>Internal CSQA UAT</strong> and <strong>SQA Post Release Testing</strong></li>
+      </ul>
+      <p>A further eight statuses have no code at all: <code>Closed</code>, <code>Completed</code>, <code>Re-Opened</code>, <code>BS Queue</code>, <code>BS - In Progress</code>, <code>BS Testing in Progress</code>, <code>CSQA UAT in Progress</code>, <code>Specialist Review Required</code>.</p>
+      <p style="margin-bottom:0">Therefore: <code>code</code> is a nullable, non-unique display attribute. It must not be a primary key, a unique index, a sort key on its own, or a join column. Ordering comes from <code>sort_order</code>.</p>
+    </div>
+
+    <h4>Configuration entities — every row carries <code>config_version_id</code></h4>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Entity</th><th>Fields</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td><code>config_version</code></td><td><code>config_version_id</code> PK · <code>version_no</code> · <code>state</code> (<code>DRAFT</code> | <code>PUBLISHED</code> | <code>ARCHIVED</code>) · <code>note</code> · <code>created_by</code> · <code>created_at</code> · <code>published_by</code> · <code>published_at</code></td><td>At most one <code>DRAFT</code> and exactly one <code>PUBLISHED</code> row at any time. Enforce with a partial unique constraint.</td></tr>
+          <tr><td><code>status_profile</code></td><td><code>profile_id</code> · <code>config_version_id</code> · <code>name</code> · <code>kind</code> (<code>PROJECT</code> | <code>CATEGORY</code>)</td><td>Named reusable permission set.</td></tr>
+          <tr><td><code>status_profile_member</code></td><td><code>profile_id</code> · <code>status_id</code> · <code>config_version_id</code></td><td>Membership. Composite PK.</td></tr>
+          <tr><td><code>project_permission</code></td><td><code>project_id</code> · <code>config_version_id</code> · <code>profile_id</code> nullable</td><td>Null <code>profile_id</code> means detached; membership then comes from <code>project_permission_member</code>.</td></tr>
+          <tr><td><code>category_permission</code></td><td><code>category_id</code> · <code>config_version_id</code> · <code>profile_id</code> nullable</td><td>As above, with <code>category_permission_member</code>.</td></tr>
+          <tr><td><code>project_category</code></td><td><code>project_id</code> · <code>category_id</code> · <code>config_version_id</code></td><td>Which categories a project offers. Presence here creates a branch; the 5 empty projects simply have no rows.</td></tr>
+          <tr><td><code>transition</code></td><td><code>transition_id</code> · <code>config_version_id</code> · <code>category_id</code> · <code>from_status_id</code> · <code>to_status_id</code> · <code>condition_set_id</code> nullable · <code>allowed_role_ids</code> nullable&nbsp;<span class="pill p-info">reserved</span></td><td>Base graph. Unique on (<code>config_version_id</code>, <code>category_id</code>, <code>from</code>, <code>to</code>). <code>from ≠ to</code> enforced.</td></tr>
+          <tr><td><code>transition_override</code></td><td><code>override_id</code> · <code>config_version_id</code> · <code>project_id</code> · <code>category_id</code> · <code>from_status_id</code> · <code>to_status_id</code> · <code>action</code> (<code>ADD</code> | <code>REMOVE</code>) · <code>condition_set_id</code> nullable</td><td>Delta only. Unique on (<code>version</code>, <code>project</code>, <code>category</code>, <code>from</code>, <code>to</code>).</td></tr>
+          <tr><td><code>condition_set</code></td><td><code>condition_set_id</code> · <code>config_version_id</code> · <code>blocked_message</code></td><td>Message is required and non-empty.</td></tr>
+          <tr><td><code>condition</code></td><td><code>condition_id</code> · <code>condition_set_id</code> · <code>field_key</code> · <code>operator</code> · <code>value</code> nullable</td><td>AND-ed. No grouping, no OR.</td></tr>
+          <tr><td><code>diagram_node_position</code></td><td><code>config_version_id</code> · <code>scope_key</code> · <code>status_id</code> · <code>x</code> · <code>y</code></td><td>Presentation only. Never affects resolution.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4>Audit — not version-scoped</h4>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Entity</th><th>Fields</th></tr></thead>
+        <tbody>
+          <tr><td><code>flow_audit</code></td><td><code>audit_id</code> · <code>config_version_id</code> · <code>entity_name</code> · <code>entity_key</code> · <code>action</code> (<code>CREATE</code>|<code>UPDATE</code>|<code>DELETE</code>|<code>PUBLISH</code>|<code>ROLLBACK</code>|<code>DISCARD</code>) · <code>before_json</code> · <code>after_json</code> · <code>actor_user_id</code> · <code>occurred_at</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3><span class="n">5.2</span><span>Versioning mechanism</span></h3>
+
+    <p>Version-scoping every configuration row is what allows a draft to be edited freely while the portal keeps enforcing the published rules. Creating a draft copies the published version's configuration rows under a new <code>config_version_id</code>. Editors write only to the draft; the resolver reads only the published version.</p>
+
+    <figure>
+      <div class="fw">
+        <svg viewBox="0 0 900 268" role="img" aria-label="The admin editor writes only to the draft configuration version, while ticket screens and the API read only from the published version; publishing promotes the draft and archives the previous published version in one transaction.">
+          <rect class="dbox-a" x="16" y="46" width="128" height="44" rx="6"></rect>
+          <text class="dt" x="80" y="66" text-anchor="middle">Admin editor</text>
+          <text class="dt-s" x="80" y="80" text-anchor="middle">Flow Editor, Catalogs</text>
+
+          <rect class="dbox-a" x="16" y="182" width="128" height="44" rx="6"></rect>
+          <text class="dt" x="80" y="202" text-anchor="middle">Ticket screens</text>
+          <text class="dt-s" x="80" y="216" text-anchor="middle">+ API callers</text>
+
+          <path class="dln" d="M144 68 H236" marker-end="url(#ah2)"></path>
+          <text class="dt-s" x="190" y="60" text-anchor="middle">writes</text>
+          <path class="dln" d="M144 204 H236" marker-end="url(#ah2)"></path>
+          <text class="dt-s" x="190" y="196" text-anchor="middle">reads</text>
+
+          <!-- draft -->
+          <rect class="dgrp" x="248" y="20" width="238" height="98" rx="8"></rect>
+          <text class="dt-h" x="262" y="40">v8 · DRAFT</text>
+          <rect class="dbox" x="262" y="52" width="100" height="20" rx="3"></rect>
+          <text class="dt-s" x="270" y="66">profiles</text>
+          <rect class="dbox" x="372" y="52" width="100" height="20" rx="3"></rect>
+          <text class="dt-s" x="380" y="66">transitions</text>
+          <rect class="dbox" x="262" y="80" width="100" height="20" rx="3"></rect>
+          <text class="dt-s" x="270" y="94">overrides</text>
+          <rect class="dbox" x="372" y="80" width="100" height="20" rx="3"></rect>
+          <text class="dt-s" x="380" y="94">conditions</text>
+
+          <!-- published -->
+          <rect class="dgrp" x="248" y="156" width="238" height="98" rx="8"></rect>
+          <text class="dt-h" x="262" y="176">v7 · PUBLISHED</text>
+          <rect class="dbox-k" x="262" y="188" width="100" height="20" rx="3"></rect>
+          <text class="dt-s" x="270" y="202">profiles</text>
+          <rect class="dbox-k" x="372" y="188" width="100" height="20" rx="3"></rect>
+          <text class="dt-s" x="380" y="202">transitions</text>
+          <rect class="dbox-k" x="262" y="216" width="100" height="20" rx="3"></rect>
+          <text class="dt-s" x="270" y="230">overrides</text>
+          <rect class="dbox-k" x="372" y="216" width="100" height="20" rx="3"></rect>
+          <text class="dt-s" x="380" y="230">conditions</text>
+
+          <!-- publish transaction -->
+          <path class="dln-o" d="M486 69 H556 Q572 69 572 85 V150" marker-end="url(#ah3)"></path>
+          <text class="dt-s" x="590" y="86" fill="var(--ovr)">Publish (one transaction)</text>
+          <text class="dt-s" x="590" y="102">v8 → PUBLISHED</text>
+          <text class="dt-s" x="590" y="116">v7 → ARCHIVED</text>
+          <text class="dt-s" x="590" y="130">cache invalidated</text>
+
+          <rect class="dbox-x" x="700" y="182" width="184" height="60" rx="6"></rect>
+          <text class="dt-s" x="792" y="206" text-anchor="middle">v1 … v6 · ARCHIVED</text>
+          <text class="dt-s" x="792" y="222" text-anchor="middle">read-only · diff &amp; rollback source</text>
+
+          <defs>
+            <marker id="ah2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M0 0 L10 5 L0 10 z" fill="currentColor"></path>
+            </marker>
+            <marker id="ah3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M0 0 L10 5 L0 10 z" fill="var(--ovr)"></path>
+            </marker>
+          </defs>
+        </svg>
+      </div>
+      <figcaption><b>Figure 2</b> — Draft and published configurations coexist as complete row sets distinguished by version. Publishing is a state promotion in a single transaction, which is what satisfies the atomicity requirement in NFR-02.</figcaption>
+    </figure>
+
+    <p>Rollback creates a <em>new</em> draft seeded from the chosen archived version, which is then validated and published like any other. Archived versions are never mutated, and history is never rewritten.</p>
+
+    <h3><span class="n">5.3</span><span>Resolution algorithm</span></h3>
+
+    <p>One function, consulted by every caller. Given a project, a category, a current status and a ticket:</p>
+
+    <pre><i>-- membership: which statuses exist at all on this branch</i>
+membership(P,C) = permittedStatuses(P) <b>∩</b> permittedStatuses(C)
+
+<i>-- edges: base graph adjusted by this branch's deltas</i>
+candidate(P,C)  = transitions(C)
+                  <b>−</b> overrides(P,C, action=REMOVE)
+                  <b>+</b> overrides(P,C, action=ADD)
+
+<i>-- membership is the outer gate and is applied LAST</i>
+edges(P,C)      = { e ∈ candidate(P,C)
+                    <b>|</b> e.from ∈ membership(P,C)
+                    <b>∧</b> e.to   ∈ membership(P,C) }
+
+<i>-- legal moves from the ticket's current status</i>
+next(P,C,S,T)   = { e.to <b>|</b> e ∈ edges(P,C)
+                    <b>∧</b> e.from = S
+                    <b>∧</b> conditionsPass(e, T) }
+
+<i>-- statuses a new ticket may open in</i>
+initial(P,C)    = { s ∈ membership(P,C) <b>|</b> s.is_initial }</pre>
+
+    <figure>
+      <div class="fw">
+        <svg viewBox="0 0 1024 306" role="img" aria-label="Two lanes converge: project and category profiles intersect to produce the branch membership set, while the category base graph adjusted by branch overrides produces candidate edges; edges are then filtered so both endpoints lie in membership, condition gates are evaluated, and the result is the legal next statuses.">
+          <!-- lane A -->
+          <text class="dt-h" x="16" y="30">MEMBERSHIP LANE</text>
+          <rect class="dbox-a" x="16" y="44" width="132" height="40" rx="6"></rect>
+          <text class="dt" x="82" y="62" text-anchor="middle">Project profile</text>
+          <text class="dt-s" x="82" y="76" text-anchor="middle">e.g. PP4 · 13</text>
+          <rect class="dbox-a" x="16" y="98" width="132" height="40" rx="6"></rect>
+          <text class="dt" x="82" y="116" text-anchor="middle">Category profile</text>
+          <text class="dt-s" x="82" y="130" text-anchor="middle">e.g. CP3 · 22</text>
+          <path class="dln" d="M148 64 Q176 64 176 87" marker-end="url(#ah4)"></path>
+          <path class="dln" d="M148 118 Q176 118 176 95" marker-end="url(#ah4)"></path>
+          <circle class="dbox-a" cx="200" cy="91" r="17"></circle>
+          <text class="dt" x="200" y="96" text-anchor="middle">∩</text>
+          <path class="dln" d="M217 91 H250" marker-end="url(#ah4)"></path>
+          <rect class="dbox-a" x="250" y="70" width="148" height="42" rx="6"></rect>
+          <text class="dt" x="324" y="88" text-anchor="middle">membership(P,C)</text>
+          <text class="dt-s" x="324" y="103" text-anchor="middle">13 statuses</text>
+
+          <!-- lane B -->
+          <text class="dt-h" x="16" y="184">EDGE LANE</text>
+          <rect class="dbox" x="16" y="198" width="132" height="40" rx="6"></rect>
+          <text class="dt" x="82" y="216" text-anchor="middle">Base graph</text>
+          <text class="dt-s" x="82" y="230" text-anchor="middle">transitions(C)</text>
+          <rect class="dbox-o" x="16" y="252" width="132" height="40" rx="6"></rect>
+          <text class="dt" x="82" y="270" text-anchor="middle">Overrides</text>
+          <text class="dt-s" x="82" y="284" text-anchor="middle">ADD / REMOVE</text>
+          <path class="dln" d="M148 218 Q176 218 176 241" marker-end="url(#ah4)"></path>
+          <path class="dln-o" d="M148 272 Q176 272 176 249" marker-end="url(#ah5)"></path>
+          <circle class="dbox-o" cx="200" cy="245" r="17"></circle>
+          <text class="dt" x="200" y="250" text-anchor="middle">±</text>
+          <path class="dln" d="M217 245 H250" marker-end="url(#ah4)"></path>
+          <rect class="dbox" x="250" y="224" width="148" height="42" rx="6"></rect>
+          <text class="dt" x="324" y="242" text-anchor="middle">candidate edges</text>
+          <text class="dt-s" x="324" y="257" text-anchor="middle">base ± deltas</text>
+
+          <!-- converge -->
+          <path class="dln" d="M398 91 Q444 91 444 140" marker-end="url(#ah4)"></path>
+          <text class="dt-s" x="410" y="130">statuses</text>
+          <path class="dln" d="M398 245 Q444 245 444 196" marker-end="url(#ah4)"></path>
+          <text class="dt-s" x="410" y="222">edges</text>
+
+          <rect class="dbox-a" x="470" y="128" width="166" height="80" rx="6"></rect>
+          <text class="dt" x="553" y="152" text-anchor="middle">Filter edges</text>
+          <text class="dt-s" x="553" y="170" text-anchor="middle">keep only those whose</text>
+          <text class="dt-s" x="553" y="184" text-anchor="middle">from AND to are both</text>
+          <text class="dt-s" x="553" y="198" text-anchor="middle">in membership</text>
+
+          <path class="dln" d="M636 168 H676" marker-end="url(#ah4)"></path>
+          <rect class="dbox" x="676" y="136" width="150" height="64" rx="6"></rect>
+          <text class="dt" x="751" y="160" text-anchor="middle">Condition gates</text>
+          <text class="dt-s" x="751" y="176" text-anchor="middle">evaluate against</text>
+          <text class="dt-s" x="751" y="190" text-anchor="middle">this ticket's data</text>
+
+          <path class="dln" d="M826 168 H866" marker-end="url(#ah4)"></path>
+          <rect class="dbox-k" x="866" y="136" width="142" height="64" rx="6"></rect>
+          <text class="dt" x="937" y="162" text-anchor="middle">next(P,C,S,T)</text>
+          <text class="dt-s" x="937" y="180" text-anchor="middle">what the picker shows</text>
+
+          <defs>
+            <marker id="ah4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M0 0 L10 5 L0 10 z" fill="currentColor"></path>
+            </marker>
+            <marker id="ah5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M0 0 L10 5 L0 10 z" fill="var(--ovr)"></path>
+            </marker>
+          </defs>
+        </svg>
+      </div>
+      <figcaption><b>Figure 3</b> — The resolution pipeline. Applying the membership filter <em>after</em> the overrides is the load-bearing detail: it makes it structurally impossible for an override to introduce a status the project does not permit.</figcaption>
+    </figure>
+
+    <div class="note">
+      <span class="lbl">Why the order matters</span>
+      <p style="margin:0">If membership were applied before overrides, an <code>ADD</code> delta could grant a status the project's profile excludes, and the permission model would have a hole that no amount of UI validation could reliably close. Filtering last makes membership an absolute ceiling. Implement it in this order and add a test that asserts it (§9, TC-14).</p>
+    </div>
+
+    <h3><span class="n">5.4</span><span>Validation rules</span></h3>
+
+    <p>The validator runs over every branch — currently 84 — plus every category base graph. Blocking findings prevent publish; warnings require acknowledgement; info findings are reported and need no action.</p>
+
+    <div class="tw">
+      <table>
+        <thead><tr><th class="mono">ID</th><th>Severity</th><th>Rule</th><th>Rationale</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">E1</td><td><span class="pill p-block">Blocking</span></td><td>A non-terminal status in a branch's membership has no outbound edge.</td><td>A ticket reaching it cannot move. This is the dead-end case in §3.3.</td></tr>
+          <tr><td class="mono">E2</td><td><span class="pill p-block">Blocking</span></td><td>A status in membership is not reachable by any path from any initial status.</td><td>Dead configuration that can never be entered legitimately.</td></tr>
+          <tr><td class="mono">E3</td><td><span class="pill p-block">Blocking</span></td><td>A non-empty branch contains no status flagged <code>is_initial</code>.</td><td>No ticket could be opened on it.</td></tr>
+          <tr><td class="mono">E4</td><td><span class="pill p-block">Blocking</span></td><td>No path exists from any initial status to any terminal status.</td><td>Tickets could be opened but never completed.</td></tr>
+          <tr><td class="mono">E5</td><td><span class="pill p-block">Blocking</span></td><td>An override references a status outside the branch's membership.</td><td>Stale delta; would be silently discarded by the resolver and mislead the administrator.</td></tr>
+          <tr><td class="mono">E6</td><td><span class="pill p-block">Blocking</span></td><td>A condition references a ticket field that no longer exists.</td><td>Unevaluatable gate. Fail closed at validation, never at runtime.</td></tr>
+          <tr><td class="mono">W1</td><td><span class="pill p-warn">Warning</span></td><td>A status has no inbound edge and is not <code>is_initial</code>.</td><td>Probably an oversight, but an administrator may be staging a status deliberately.</td></tr>
+          <tr><td class="mono">W2</td><td><span class="pill p-warn">Warning</span></td><td>A terminal status has outbound edges.</td><td>Legitimate for <code>Closed → Re-Opened</code>; worth confirming.</td></tr>
+          <tr><td class="mono">W3</td><td><span class="pill p-warn">Warning</span></td><td>A status active in the catalog belongs to no profile.</td><td>Unused vocabulary; a candidate for retirement.</td></tr>
+          <tr><td class="mono">W4</td><td><span class="pill p-warn">Warning</span></td><td>A status being retired is held by <em>n</em> open tickets.</td><td>Reports the count with a drill-down.</td></tr>
+          <tr><td class="mono">W5</td><td><span class="pill p-warn">Warning</span></td><td><em>n</em> open tickets hold a status this draft removes from their branch, or lose their only legal exit.</td><td>The stranded-ticket impact report. Grandfathered, not blocked.</td></tr>
+          <tr><td class="mono">W6</td><td><span class="pill p-warn">Warning</span></td><td>A branch's membership is a single status.</td><td>Almost certainly a misconfiguration.</td></tr>
+          <tr><td class="mono">I1</td><td><span class="pill p-info">Info</span></td><td>A project has no categories, so no valid combinations.</td><td>Expected for the 5 inactive projects; reported so it is never mistaken for a fault.</td></tr>
+          <tr><td class="mono">I2</td><td><span class="pill p-info">Info</span></td><td>A branch's graph is fully connected.</td><td>The seeded v1 state. Flags branches nobody has tightened yet.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>Self-transitions and duplicate edges are prevented at authoring time by the uniqueness and <code>from ≠ to</code> constraints, so they never reach the validator.</p>
+
+    <h3><span class="n">5.5</span><span>Operation contract</span></h3>
+
+    <p>Logical operations, not routes. Names and transport follow the portal's existing conventions.</p>
+
+    <div class="tw">
+      <table>
+        <thead><tr><th>Operation</th><th>Input</th><th>Returns</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td><code>GetPublishedOverview</code></td><td>—</td><td>Full project → category → status tree with profile and override badges, plus summary counts</td><td>Powers Overview. Cache-served.</td></tr>
+          <tr><td><code>GetScopeGraph</code></td><td>category, optional project</td><td>Membership, effective edges with provenance (<code>base</code> | <code>added</code> | <code>removed</code>), conditions, node positions</td><td>Powers both editor views. Provenance is required — the grid cannot render its states without it.</td></tr>
+          <tr><td><code>EnsureDraft</code></td><td>—</td><td>Draft version header</td><td>Idempotent. Copies published rows on first call.</td></tr>
+          <tr><td><code>ApplyDraftEdits</code></td><td>Ordered list of typed edit commands</td><td>Updated draft change list</td><td>One transaction. Command-based rather than whole-document PUT, so two administrators editing different scopes do not clobber each other.</td></tr>
+          <tr><td><code>ValidateDraft</code></td><td>—</td><td>Findings by severity with scope and drill-down keys, plus open-ticket impact counts</td><td>Must be callable independently of publishing.</td></tr>
+          <tr><td><code>PublishDraft</code></td><td>Note, acknowledged warning IDs</td><td>New published version header</td><td>Re-validates server-side. Rejects if blocking findings exist or if an unacknowledged warning is present.</td></tr>
+          <tr><td><code>DiscardDraft</code></td><td>—</td><td>—</td><td>Audited.</td></tr>
+          <tr><td><code>GetVersions</code> / <code>GetVersionDiff</code></td><td>—, or two version IDs</td><td>Version list; structured additions, removals and modifications</td><td>Diff is by entity, not text.</td></tr>
+          <tr><td><code>RollbackToVersion</code></td><td>version ID, note</td><td>New draft header</td><td>Creates a draft; does not publish.</td></tr>
+          <tr><td><code>CloneGraph</code></td><td>source category, target categories, mode (<code>replace</code> | <code>merge</code>)</td><td>Preview diff, then applied change list</td><td>Preview is mandatory before apply.</td></tr>
+          <tr><td><code>ExportConfig</code> / <code>ImportConfig</code></td><td>—, or file</td><td>Portable document; import returns findings</td><td>Import always lands in a draft and is validated. It never publishes directly.</td></tr>
+          <tr><td><code>ResolveNextStatuses</code></td><td>ticket ID</td><td>Current status, legal next statuses, gated statuses with their messages</td><td>The ticket-side call. Must be fast enough for inline rendering.</td></tr>
+          <tr><td><code>AssertTransitionLegal</code></td><td>ticket ID, target status</td><td>Allowed, or a structured rejection</td><td>Called on every save, UI and API alike. See §5.8.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3><span class="n">5.6</span><span>Caching and performance</span></h3>
+    <p>The published configuration is small — 1,987 membership rows today, and the fully connected v1 seed produces 9,174 base edges before any tightening (Appendix&nbsp;A.4). Because edges are stored per category rather than per branch, this figure grows with the status catalog, not with the project count. It fits comfortably in application memory.</p>
+    <ul>
+      <li>Load the published version into an in-memory structure at startup, keyed by <code>(project_id, category_id)</code>, holding the membership set and an adjacency map.</li>
+      <li>Invalidate and rebuild on publish and on rollback-publish. Nothing else mutates published configuration.</li>
+      <li><code>ResolveNextStatuses</code> is then a map lookup plus condition evaluation, with no query against configuration tables on the ticket path.</li>
+      <li>Condition evaluation reads ticket fields already loaded by the ticket screen. It must not trigger additional round trips.</li>
+      <li>The validator is the only expensive operation. Run it on demand and on publish, never on every draft edit.</li>
+    </ul>
+
+    <h3><span class="n">5.7</span><span>Migration and seeding</span></h3>
+
+    <p>Version 1 is generated from the existing combined document, not hand-entered. The seed comprises: the 31 statuses, the 15 categories, the 8 profiles, the project and category profile assignments, and the 84 <code>project_category</code> rows. Appendix&nbsp;A carries the values.</p>
+
+    <div class="note ok">
+      <span class="lbl">Seed the transition graph fully connected</span>
+      <p>For each category base graph, seed an edge between <strong>every ordered pair</strong> of statuses in that category's profile. This reproduces today's behaviour exactly — any permitted status can currently follow any other, because no transition rules exist — so publishing v1 changes nothing observable and cannot strand a ticket.</p>
+      <p style="margin-bottom:0">Do <strong>not</strong> seed a linear graph inferred from the <code>01…21</code> numbering. The numbering is a naming convention, not a validated process: <code>06</code> and <code>18</code> each name two unrelated statuses, eight statuses have no number, and real tickets legitimately move backwards. A guessed graph would strand open tickets the moment it was published. Administrators tighten from permissive, branch by branch, with the validator and the impact report as a safety net. Finding <code>I2</code> lists everything still untightened.</p>
+    </div>
+
+    <p>Grandfathering rules for a status that a publish makes illegal for a branch:</p>
+    <ul>
+      <li>Existing ticket rows are never rewritten. History stays as recorded.</li>
+      <li>The ticket retains the status, displays the recovery banner (§4.6), and is offered its branch's full membership on the next status change.</li>
+      <li>Reports and status-ageing calculations continue to read the historical value. Retiring a status must not break <code>average-days-in-status</code>, which is why <code>status_id</code> is immutable.</li>
+    </ul>
+
+    <h3><span class="n">5.8</span><span>Programmatic callers</span></h3>
+
+    <p>Status changes arriving through the API must pass <code>AssertTransitionLegal</code> exactly as UI saves do. A rejection must be machine-readable and actionable, so the existing automation can log something useful instead of failing opaquely:</p>
+
+    <pre>{
+  <b>"error"</b>: "transition_not_permitted",
+  <b>"ticket_id"</b>: 10001,
+  <b>"project"</b>: "SalesHub",
+  <b>"category"</b>: "Enhancement",
+  <b>"from_status"</b>: "06 - Extensive Scoping",
+  <b>"requested_status"</b>: "21 - Promote to Live",
+  <b>"reason"</b>: "no_edge",              <i>// no_edge | not_in_membership | condition_failed | status_retired</i>
+  <b>"blocked_message"</b>: null,           <i>// populated when reason = condition_failed</i>
+  <b>"allowed_next"</b>: ["07 - Estimating Effort", "04 - Scoping", "Closed"],
+  <b>"config_version"</b>: 8
+}</pre>
+
+    <div class="note warn">
+      <span class="lbl">Rollout sequencing</span>
+      <p style="margin:0">Enforce on the API in the same release as the UI, but not before v1 is published. Because v1 is fully connected, no existing automated call can fail. The owners of <code>ticket-auto-updater</code> and <code>ticket-watchlist-updater</code> must be notified before the <em>first restrictive publish</em>, not before the release — that is the moment their calls can start being rejected.</p>
+    </div>
+
+    <h3><span class="n">5.9</span><span>Permissions</span></h3>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Capability</th><th>Required permission</th></tr></thead>
+        <tbody>
+          <tr><td>View Overview and version history</td><td><code>StatusFlows.View</code></td></tr>
+          <tr><td>Edit the draft — catalogs, profiles, graphs, conditions</td><td><code>StatusFlows.Edit</code></td></tr>
+          <tr><td>Publish, discard a draft, roll back, import</td><td><code>StatusFlows.Publish</code></td></tr>
+          <tr><td>Read the audit log</td><td><code>StatusFlows.Audit</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Separating <code>Edit</code> from <code>Publish</code> lets a support lead prepare a change that an owner reviews and releases. Server-side authorisation is required on every operation; hiding the tab is not access control.</p>
+  </section>
+
+  <!-- ═══════════════ 6. WORKFLOW ═══════════════ -->
+  <section id="s6">
+    <h2><span class="n">6</span><span>Workflow</span></h2>
+
+    <h3><span class="n">6.1</span><span>Administrator journey — tightening a flow</span></h3>
+    <ol class="body">
+      <li>Open <strong>Administration → Status Flows</strong>. Overview shows the published configuration.</li>
+      <li>Go to <strong>Flow Editor</strong> and select a category's base graph. A draft is created on the first edit.</li>
+      <li>Remove the transitions that should not be permitted, using the row-header panel or the grid.</li>
+      <li>Switch to <strong>Diagram</strong> to confirm the shape reads as intended and no node is stranded.</li>
+      <li>Add condition gates to the transitions that require data.</li>
+      <li>Optionally use <strong>Clone</strong> to apply the graph to sibling categories, reviewing the preview diff first.</li>
+      <li>Go to <strong>Publish &amp; History</strong> and run <strong>Validate</strong>.</li>
+      <li>Resolve blocking findings. Typically these are dead ends on restrictive projects, fixed with a delta override on the named branch.</li>
+      <li>Review warnings, including the open-ticket impact count, and acknowledge them.</li>
+      <li>Write a publish note and publish. The new version goes live atomically and the cache is rebuilt.</li>
+      <li>If the change proves wrong, roll back from version history — which creates a new draft to validate and publish.</li>
+    </ol>
+
+    <h3><span class="n">6.2</span><span>Runtime enforcement</span></h3>
+    <ol class="body">
+      <li>A ticket page loads. <code>ResolveNextStatuses</code> is called with the ticket ID.</li>
+      <li>The resolver reads the cached published configuration for the ticket's branch, walks the adjacency map from the current status, and evaluates conditions against the ticket's data.</li>
+      <li>The picker renders legal statuses as selectable and gated statuses as disabled with their unblocking message.</li>
+      <li>On save, <code>AssertTransitionLegal</code> re-evaluates server-side. The client's list is never trusted.</li>
+      <li>An illegal change is rejected with the structured payload in §5.8.</li>
+      <li>If the ticket's current status is not in its branch's membership, the recovery path in §4.6 applies instead.</li>
+    </ol>
+
+    <h3><span class="n">6.3</span><span>Category or project change on an existing ticket</span></h3>
+    <ol class="body">
+      <li>The new branch's membership is resolved.</li>
+      <li>If the current status is in it, the change saves normally.</li>
+      <li>If not, the save is held and the agent must pick a status from the new membership as part of the same action. The two changes commit together, so the ticket is never persisted in an invalid state.</li>
+    </ol>
+  </section>
+
+  <!-- ═══════════════ 7. SCHEDULING AND COST ═══════════════ -->
+  <section id="s7">
+    <h2><span class="n">7</span><span>Scheduling and Cost</span></h2>
+
+    <div class="tw">
+      <table>
+        <thead><tr><th>Feature</th><th class="mono">Hours</th><th>Comments</th></tr></thead>
+        <tbody>
+          <tr><td colspan="3" style="background:var(--card-2);font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)">Database work</td></tr>
+          <tr><td>Schema, constraints and migrations</td><td class="num">24</td><td>Includes the reserved <code>allowed_role_ids</code> column and partial unique constraints on version state.</td></tr>
+          <tr><td>Seed import from the combined document</td><td class="num">12</td><td>Repeatable script producing published v1. Fully connected graphs per §5.7.</td></tr>
+          <tr><td>Version copy, publish and rollback transactions</td><td class="num">20</td><td>Atomicity is the hard part, not the row copying.</td></tr>
+          <tr><td>Audit capture</td><td class="num">10</td><td>Before/after on every draft mutation.</td></tr>
+
+          <tr><td colspan="3" style="background:var(--card-2);font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)">Backend work</td></tr>
+          <tr><td>Resolution engine and cache</td><td class="num">20</td><td>Including the membership-last ordering and its test.</td></tr>
+          <tr><td>Validator — 13 rules across all branches</td><td class="num">28</td><td>Reachability and dead-end detection are graph traversals, not queries.</td></tr>
+          <tr><td>Open-ticket impact report</td><td class="num">14</td><td>Needs to be fast enough to run inside the publish dialog.</td></tr>
+          <tr><td>Condition evaluator</td><td class="num">16</td><td>Typed operators against the ticket field catalog.</td></tr>
+          <tr><td>Operation contract and authorisation</td><td class="num">20</td><td>Command-based draft editing per §5.5.</td></tr>
+          <tr><td>API enforcement and rejection payload</td><td class="num">12</td><td>Shared path with UI saves.</td></tr>
+
+          <tr><td colspan="3" style="background:var(--card-2);font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)">Frontend code work</td></tr>
+          <tr><td>Tab shell, sub-navigation, draft indicator</td><td class="num">12</td><td>Reuses existing Administration components.</td></tr>
+          <tr><td>Overview screen</td><td class="num">16</td><td>Tree, tiles, search, empty-project toggle.</td></tr>
+          <tr><td>Catalogs — statuses, profiles, categories, projects</td><td class="num">32</td><td>Four tables with inline edit, reorder and guarded retirement.</td></tr>
+          <tr><td>Flow Editor — grid view</td><td class="num">40</td><td>Sticky dual-axis headers, six cell states, row-focus panel, keyboard operation.</td></tr>
+          <tr><td>Flow Editor — diagram view</td><td class="num">32</td><td>Draggable nodes, persisted positions, auto-layout, findings drawn on the graph.</td></tr>
+          <tr><td>Condition editor</td><td class="num">18</td><td>Typed operators, required blocked message.</td></tr>
+          <tr><td>Publish &amp; History</td><td class="num">24</td><td>Change list, findings with drill-down, publish dialog, version diff.</td></tr>
+          <tr><td>Clone, bulk-apply, export and import</td><td class="num">22</td><td>Mandatory preview diff before apply.</td></tr>
+          <tr><td>Ticket-side picker, gates and recovery banner</td><td class="num">20</td><td>Includes the held-save flow on project or category change.</td></tr>
+
+          <tr><td colspan="3" style="background:var(--card-2);font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)">Quality assurance work</td></tr>
+          <tr><td>Test execution against §9</td><td class="num">56</td><td>Two passes plus regression on ticket save paths.</td></tr>
+          <tr><td>Regression on dependent automation and reports</td><td class="num">16</td><td>The four tools named in §2.3.</td></tr>
+
+          <tr><td colspan="3" style="background:var(--card-2);font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)">Documentation</td></tr>
+          <tr><td>Administrator guide and KB articles</td><td class="num">14</td><td>Per §10.</td></tr>
+
+          <tr><td style="font-weight:600;font-family:var(--disp)">Total</td><td class="num" style="font-weight:700;font-family:var(--disp);font-size:15px">478</td><td>Excludes role-gated transitions, which are out of scope.</td></tr>
+        </tbody>
+        <caption>Estimated start date is to be determined. Estimates assume the portal's existing Administration components are reusable without modification; if new base components are required, add roughly 10% to the frontend total.</caption>
+      </table>
+    </div>
+
+    <h3><span class="n">7.1</span><span>Suggested delivery order</span></h3>
+    <p>The module can be delivered in three releases, each independently useful:</p>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Release</th><th>Contents</th><th class="mono">Hours</th><th>Value delivered</th></tr></thead>
+        <tbody>
+          <tr><td><strong>R1</strong> — Foundation</td><td>Schema, seed, resolution engine, cache, Overview, Catalogs, draft/publish/versioning, audit, ticket-side membership enforcement</td><td class="num">196</td><td>The static document is retired and membership becomes configurable. No transition enforcement yet.</td></tr>
+          <tr><td><strong>R2</strong> — Transitions</td><td>Base graphs, delta overrides, grid editor, validator, impact report, API enforcement</td><td class="num">168</td><td>Transitions become real and enforced. This is where the 01→21 numbering starts to mean something.</td></tr>
+          <tr><td><strong>R3</strong> — Depth</td><td>Diagram view, condition gates, clone/bulk/export/import</td><td class="num">114</td><td>Authoring at scale, and data requirements on transitions.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>R1 alone already removes the document-drift problem, which is the underlying complaint. If scheduling pressure appears, R3 is the part to defer — not the validator in R2, which is what keeps R2 from stranding tickets.</p>
+  </section>
+
+  <!-- ═══════════════ 8. THREATS AND CONSIDERATIONS ═══════════════ -->
+  <section id="s8">
+    <h2><span class="n">8</span><span>Threats and Considerations</span></h2>
+
+    <div class="tw">
+      <table>
+        <thead><tr><th>Risk</th><th>Impact</th><th>Mitigation</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>A restrictive publish strands open tickets</strong></td>
+            <td>High — agents blocked, work stops</td>
+            <td>Fully connected v1 seed; blocking dead-end and reachability validation; open-ticket impact report before publish; grandfathering with a recovery path; rollback.</td>
+          </tr>
+          <tr>
+            <td><strong>Existing automation starts failing</strong></td>
+            <td>High — silent pipeline breakage</td>
+            <td>v1 changes nothing; structured rejection payload; notify tool owners before the first <em>restrictive</em> publish, not merely before release; regression pass in §9.</td>
+          </tr>
+          <tr>
+            <td><strong>Editing a base graph without realising its reach</strong></td>
+            <td>Medium — a category edit silently changes 22 branches</td>
+            <td>Scope header states base-versus-branch explicitly and names the affected count; publish diff is grouped by scope; the impact report runs across all branches.</td>
+          </tr>
+          <tr>
+            <td><strong>Treating <code>code</code> as a key</strong></td>
+            <td>Medium — data corruption or a failed migration</td>
+            <td>Called out in §5.1 with the two live duplicates; unit test asserting two distinct statuses may share a code.</td>
+          </tr>
+          <tr>
+            <td><strong>Concurrent editing of the shared draft</strong></td>
+            <td>Medium — lost work</td>
+            <td>Command-based edits rather than whole-document writes; visible ownership strip; notice when a draft is already in progress. Accepted limitation: no locking.</td>
+          </tr>
+          <tr>
+            <td><strong>Profile assignment obscures a genuine exception</strong></td>
+            <td>Low — an administrator edits a shared profile intending to change one entity</td>
+            <td>Profile edit dialog names every assignee and the branch count; detach-to-custom is one click and is badged in the UI.</td>
+          </tr>
+          <tr>
+            <td><strong>The 31&nbsp;×&nbsp;31 grid is unusable in practice</strong></td>
+            <td>Medium — administrators avoid the feature</td>
+            <td>Row-focus panel is the primary affordance; sticky dual-axis headers; diagram view for comprehension. Usability test with a real support lead before R2 signoff.</td>
+          </tr>
+          <tr>
+            <td><strong>Condition gates couple flows to ticket fields</strong></td>
+            <td>Medium — renaming or removing a field breaks a gate</td>
+            <td>E6 blocks publish on an unresolvable field reference; conditions store a stable field key, not a label; removing a referenced field is refused by the field administration screen.</td>
+          </tr>
+          <tr>
+            <td><strong>Nobody tightens anything after v1</strong></td>
+            <td>Low — effort spent, behaviour unchanged</td>
+            <td>Finding <code>I2</code> reports every still-fully-connected branch, making the remaining work visible rather than forgotten.</td>
+          </tr>
+          <tr>
+            <td><strong>Role-gating requested immediately after delivery</strong></td>
+            <td>Low — schema migration against live configuration</td>
+            <td>Reserved nullable <code>allowed_role_ids</code> column from the first migration (§3.5).</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ═══════════════ 9. TESTING PROTOCOL ═══════════════ -->
+  <section id="s9">
+    <h2><span class="n">9</span><span>Testing Protocol</span></h2>
+
+    <p>As per Standard Operating Procedure, when development commences the SQA team will initiate the standard flow. The cases below are specific to this enhancement and are additional to that flow.</p>
+
+    <h3><span class="n">9.1</span><span>Migration and parity</span></h3>
+    <div class="tw">
+      <table>
+        <thead><tr><th class="mono">ID</th><th>Case</th><th>Expected</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">TC-01</td><td>Run the v1 seed, then compare the Overview tree against the source combined document.</td><td>Exactly 9 active projects, 15 categories, 84 branches and 1,987 project/category/status rows. Every row matches.</td></tr>
+          <tr><td class="mono">TC-02</td><td>For all 84 branches, assert membership equals project profile ∩ category profile.</td><td>No discrepancies.</td></tr>
+          <tr><td class="mono">TC-03</td><td>With v1 published, exercise ticket status changes that were legal before the release.</td><td>All still accepted. v1 changes no observable behaviour.</td></tr>
+          <tr><td class="mono">TC-04</td><td>Confirm the 5 projects with no categories.</td><td>Hidden by default, shown by the toggle, reported as finding <code>I1</code>, never as an error.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3><span class="n">9.2</span><span>Resolution correctness</span></h3>
+    <div class="tw">
+      <table>
+        <thead><tr><th class="mono">ID</th><th>Case</th><th>Expected</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">TC-10</td><td>Add a delta override on one branch.</td><td>Only that branch changes. The other branches of the same category are untouched.</td></tr>
+          <tr><td class="mono">TC-11</td><td>Add an edge to a category base graph.</td><td>Every branch using that category inherits it, except where a <code>REMOVE</code> delta applies.</td></tr>
+          <tr><td class="mono">TC-12</td><td>Reproduce the §3.3 case: remove <code>09 - Scheduling</code> from Help &amp; KB's profile with the Knowledge Transfer graph routing through it.</td><td>Validator raises <code>E1</code> as blocking and publish is refused. Adding the <code>08 → BS Queue</code> override clears it.</td></tr>
+          <tr><td class="mono">TC-13</td><td>Create an <code>ADD</code> override whose target status is outside the branch's membership.</td><td>Validator raises <code>E5</code>. The resolver never returns that status.</td></tr>
+          <tr><td class="mono">TC-14</td><td><strong>Ordering test.</strong> Craft an <code>ADD</code> override for a status the project's profile excludes.</td><td>The status is absent from <code>next()</code>. Membership is applied after overrides and acts as an absolute ceiling.</td></tr>
+          <tr><td class="mono">TC-15</td><td>Two statuses sharing code <code>06</code>; edit one.</td><td>Only the edited status changes. No collision, no cross-contamination.</td></tr>
+          <tr><td class="mono">TC-16</td><td>Rename a status held by closed historical tickets.</td><td>History resolves to the new label via the immutable ID. <code>average-days-in-status</code> output is unbroken.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3><span class="n">9.3</span><span>Validation and publishing</span></h3>
+    <div class="tw">
+      <table>
+        <thead><tr><th class="mono">ID</th><th>Case</th><th>Expected</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">TC-20</td><td>Construct a draft triggering each of <code>E1</code>–<code>E6</code>.</td><td>Each is detected, named with its scope, and blocks publish.</td></tr>
+          <tr><td class="mono">TC-21</td><td>Construct a draft triggering each of <code>W1</code>–<code>W6</code>.</td><td>Each is reported and requires acknowledgement, but does not block.</td></tr>
+          <tr><td class="mono">TC-22</td><td>Attempt <code>PublishDraft</code> directly, bypassing the UI, with a blocking finding present.</td><td>Rejected server-side. UI validation is not the only gate.</td></tr>
+          <tr><td class="mono">TC-23</td><td>Remove a status from a profile while open tickets hold it.</td><td><code>W5</code> reports the exact count with a working drill-down to those tickets.</td></tr>
+          <tr><td class="mono">TC-24</td><td>Interrupt a publish mid-transaction.</td><td>No partial state. Either the whole version is published or none of it is.</td></tr>
+          <tr><td class="mono">TC-25</td><td>Read configuration continuously from a second session during a publish.</td><td>Every read returns a complete, self-consistent version. Never a mixture.</td></tr>
+          <tr><td class="mono">TC-26</td><td>Roll back to an archived version.</td><td>A new draft is created, not an immediate publish. The archived version is unmodified.</td></tr>
+          <tr><td class="mono">TC-27</td><td>Retire a status still held by an active profile.</td><td>Refused, naming the profiles.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3><span class="n">9.4</span><span>Ticket-side behaviour</span></h3>
+    <div class="tw">
+      <table>
+        <thead><tr><th class="mono">ID</th><th>Case</th><th>Expected</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">TC-30</td><td>Open a ticket and inspect the picker.</td><td>Only the current status plus legal next statuses. Gated statuses disabled with their message.</td></tr>
+          <tr><td class="mono">TC-31</td><td>Submit an illegal status directly, bypassing the picker.</td><td>Rejected with the §5.8 payload and the correct <code>reason</code>.</td></tr>
+          <tr><td class="mono">TC-32</td><td>Publish a draft that invalidates an open ticket's current status, then open it.</td><td>Recovery banner shown; full branch membership offered; the ticket is never trapped.</td></tr>
+          <tr><td class="mono">TC-33</td><td>Change a ticket's category so its status becomes invalid.</td><td>Save held; a new status is required in the same action; both changes commit together.</td></tr>
+          <tr><td class="mono">TC-34</td><td>Attempt a transition whose condition is unmet, then satisfy it and retry.</td><td>First attempt rejected with the authored message; second accepted.</td></tr>
+          <tr><td class="mono">TC-35</td><td>Run <code>ticket-auto-updater</code> and <code>ticket-watchlist-updater</code> against v1, then against a tightened version.</td><td>Unaffected on v1. On the tightened version, rejections carry the structured payload and are logged legibly.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3><span class="n">9.5</span><span>Access, usability and non-functional</span></h3>
+    <div class="tw">
+      <table>
+        <thead><tr><th class="mono">ID</th><th>Case</th><th>Expected</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">TC-40</td><td>Access each operation with each of the four permissions, and with none.</td><td>Server-side authorisation enforced in every case. Hiding the tab is never the only control.</td></tr>
+          <tr><td class="mono">TC-41</td><td>Hold <code>Edit</code> but not <code>Publish</code>.</td><td>Draft editing works; publish, discard, rollback and import are refused.</td></tr>
+          <tr><td class="mono">TC-42</td><td>Operate the grid by keyboard only.</td><td>Arrow keys move the cursor, space toggles, focus is always visible, tab order matches the visible layout.</td></tr>
+          <tr><td class="mono">TC-43</td><td>Load the grid at full 31&nbsp;×&nbsp;31 and at 60 statuses.</td><td>Headers stay pinned on both axes; the grid scrolls in its own container; the page body never scrolls sideways.</td></tr>
+          <tr><td class="mono">TC-44</td><td>Measure ticket page load with the module enabled against a baseline.</td><td>No measurable regression. Configuration is served from cache with no query on the ticket path.</td></tr>
+          <tr><td class="mono">TC-45</td><td>Review every screen in each portal theme.</td><td>All six grid cell states and all severity pills remain distinguishable; severity is never conveyed by colour alone.</td></tr>
+          <tr><td class="mono">TC-46</td><td>Have a support lead who did not help build it tighten one category unaided.</td><td>Completed without assistance. Any point of confusion is logged as a usability defect before R2 signoff.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ═══════════════ 10. DOCUMENTATION PROTOCOL ═══════════════ -->
+  <section id="s10">
+    <h2><span class="n">10</span><span>Documentation Protocol</span></h2>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Artefact</th><th>Audience</th><th>Contents</th></tr></thead>
+        <tbody>
+          <tr><td>KB article — <em>Managing Status Flows</em></td><td>Support leads, portal administrators</td><td>Profiles versus custom sets, base graph versus branch override, reading the validator, the publish dialog, rolling back.</td></tr>
+          <tr><td>KB article — <em>Why can't I choose that status?</em></td><td>Support agents</td><td>How the picker is filtered, what a gated status means, what the recovery banner is asking for.</td></tr>
+          <tr><td>Technical note — resolution and caching</td><td>Developers</td><td>The algorithm in §5.3 including the ordering rule, cache invalidation points, and where the single enforcement path lives.</td></tr>
+          <tr><td>API note — transition enforcement</td><td>Integrators, automation owners</td><td>The rejection payload, the <code>reason</code> values, and how to recover using <code>allowed_next</code>.</td></tr>
+          <tr><td>Runbook — first restrictive publish</td><td>Portal owner</td><td>Who to notify, how to read the impact report, how to roll back, and how to identify grandfathered tickets afterwards.</td></tr>
+          <tr><td>Retirement note</td><td>All</td><td>Record that <code>project_category_status_flow_combined.html</code> is superseded, and delete it once v1 is published so it cannot drift.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ═══════════════ APPENDIX A ═══════════════ -->
+  <section id="a1">
+    <h2><span class="n">A</span><span>Seed Data</span></h2>
+    <p>Extracted from <code>project_category_status_flow_combined.html</code> on 2 September 2026. This is the authoritative input for the v1 seed script.</p>
+
+    <h3><span class="n">A.1</span><span>Status catalog — 31 statuses</span></h3>
+    <p>Sort order follows first appearance in the source document, which groups the BS and CSQA statuses away from the numeric sequence. Reordering this is an administrator task after v1, not a seed decision.</p>
+    <div class="tw">
+      <table>
+        <thead><tr><th class="mono">#</th><th>Display label</th><th class="mono">Code</th><th>Flags</th></tr></thead>
+        <tbody>
+          <tr><td class="num">1</td><td>01 - New</td><td class="mono">01</td><td><span class="pill p-ok">Initial</span></td></tr>
+          <tr><td class="num">2</td><td>02 - Initial Review</td><td class="mono">02</td><td></td></tr>
+          <tr><td class="num">3</td><td>03 - Clarification Required</td><td class="mono">03</td><td></td></tr>
+          <tr><td class="num">4</td><td>04 - Scoping</td><td class="mono">04</td><td></td></tr>
+          <tr><td class="num">5</td><td>05 - Unable to Replicate</td><td class="mono">05</td><td></td></tr>
+          <tr><td class="num">6</td><td>06 - Extensive Scoping</td><td class="mono">06</td><td><span class="pill p-warn">shared code</span></td></tr>
+          <tr><td class="num">7</td><td>06 - Considerable Research</td><td class="mono">06</td><td><span class="pill p-warn">shared code</span></td></tr>
+          <tr><td class="num">8</td><td>07 - Estimating Effort</td><td class="mono">07</td><td></td></tr>
+          <tr><td class="num">9</td><td>08 - Pending Client Approval</td><td class="mono">08</td><td></td></tr>
+          <tr><td class="num">10</td><td>09 - Scheduling</td><td class="mono">09</td><td></td></tr>
+          <tr><td class="num">11</td><td>18 - Internal CSQA UAT</td><td class="mono">18</td><td><span class="pill p-warn">shared code</span></td></tr>
+          <tr><td class="num">12</td><td>19 - CSQA UAT Fail</td><td class="mono">19</td><td></td></tr>
+          <tr><td class="num">13</td><td>20 - Pending Client UAT</td><td class="mono">20</td><td></td></tr>
+          <tr><td class="num">14</td><td>21 - Promote to Live</td><td class="mono">21</td><td></td></tr>
+          <tr><td class="num">15</td><td>BS Queue</td><td class="mono">—</td><td></td></tr>
+          <tr><td class="num">16</td><td>CSQA UAT in Progress</td><td class="mono">—</td><td></td></tr>
+          <tr><td class="num">17</td><td>BS - In Progress</td><td class="mono">—</td><td></td></tr>
+          <tr><td class="num">18</td><td>BS Testing in Progress</td><td class="mono">—</td><td></td></tr>
+          <tr><td class="num">19</td><td>Completed</td><td class="mono">—</td><td><span class="pill p-info">Terminal</span></td></tr>
+          <tr><td class="num">20</td><td>Closed</td><td class="mono">—</td><td><span class="pill p-info">Terminal</span></td></tr>
+          <tr><td class="num">21</td><td>Re-Opened</td><td class="mono">—</td><td></td></tr>
+          <tr><td class="num">22</td><td>Specialist Review Required</td><td class="mono">—</td><td></td></tr>
+          <tr><td class="num">23</td><td>10 - In TFS Queue</td><td class="mono">10</td><td></td></tr>
+          <tr><td class="num">24</td><td>11 - In TFS Development</td><td class="mono">11</td><td></td></tr>
+          <tr><td class="num">25</td><td>12 - In SQA Queue</td><td class="mono">12</td><td></td></tr>
+          <tr><td class="num">26</td><td>13 - SQA Testing in Progress</td><td class="mono">13</td><td></td></tr>
+          <tr><td class="num">27</td><td>14 - Waiting for Change Set</td><td class="mono">14</td><td></td></tr>
+          <tr><td class="num">28</td><td>15 - SQA Verified Ready for Merge</td><td class="mono">15</td><td></td></tr>
+          <tr><td class="num">29</td><td>16 - SQA Release Testing</td><td class="mono">16</td><td></td></tr>
+          <tr><td class="num">30</td><td>17 - Ready for Release</td><td class="mono">17</td><td></td></tr>
+          <tr><td class="num">31</td><td>18 - SQA Post Release Testing</td><td class="mono">18</td><td><span class="pill p-warn">shared code</span></td></tr>
+        </tbody>
+        <caption>Initial and Terminal flags are proposals requiring business confirmation — see Appendix&nbsp;B, decision D1.</caption>
+      </table>
+    </div>
+
+    <h3><span class="n">A.2</span><span>Status profiles</span></h3>
+    <p>Each profile is defined by exclusion from the full 31, which is far more compact than listing membership.</p>
+
+    <h4>Category profiles</h4>
+    <div class="tw">
+      <table>
+        <thead><tr><th class="mono">ID</th><th>Proposed name</th><th class="mono">Size</th><th>Excludes</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">CP1</td><td>Full development lifecycle</td><td class="num">31</td><td><em>nothing — all 31 statuses</em></td></tr>
+          <tr><td class="mono">CP2</td><td>Release management</td><td class="num">25</td><td><code>10 - In TFS Queue</code>, <code>11 - In TFS Development</code>, <code>12 - In SQA Queue</code>, <code>13 - SQA Testing in Progress</code>, <code>14 - Waiting for Change Set</code>, <code>15 - SQA Verified Ready for Merge</code></td></tr>
+          <tr><td class="mono">CP3</td><td>Non-development work</td><td class="num">22</td><td>All six of CP2's exclusions, plus <code>16 - SQA Release Testing</code>, <code>17 - Ready for Release</code>, <code>18 - SQA Post Release Testing</code></td></tr>
+          <tr><td class="mono">CP4</td><td>Short intake</td><td class="num">10</td><td>All nine of CP3's exclusions, plus <code>04 - Scoping</code>, <code>05 - Unable to Replicate</code>, <code>06 - Extensive Scoping</code>, <code>06 - Considerable Research</code>, <code>07 - Estimating Effort</code>, <code>08 - Pending Client Approval</code>, <code>09 - Scheduling</code>, <code>19 - CSQA UAT Fail</code>, <code>BS Queue</code>, <code>BS - In Progress</code>, <code>BS Testing in Progress</code>, <code>CSQA UAT in Progress</code></td></tr>
+        </tbody>
+        <caption>The four category profiles nest cleanly: CP4 ⊂ CP3 ⊂ CP2 ⊂ CP1.</caption>
+      </table>
+    </div>
+
+    <h4>Project profiles</h4>
+    <div class="tw">
+      <table>
+        <thead><tr><th class="mono">ID</th><th>Proposed name</th><th class="mono">Size</th><th>Excludes</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">PP1</td><td>Full TFS pipeline</td><td class="num">31</td><td><em>nothing — all 31 statuses</em></td></tr>
+          <tr><td class="mono">PP2</td><td>No TFS or release testing</td><td class="num">22</td><td><code>10</code>–<code>17</code> and <code>18 - SQA Post Release Testing</code> — identical to CP3's exclusion set</td></tr>
+          <tr><td class="mono">PP3</td><td>Internal, no client UAT</td><td class="num">18</td><td>All of PP2's exclusions, plus <code>18 - Internal CSQA UAT</code>, <code>19 - CSQA UAT Fail</code>, <code>20 - Pending Client UAT</code>, <code>21 - Promote to Live</code></td></tr>
+          <tr><td class="mono">PP4</td><td>Knowledge work only</td><td class="num">13</td><td>All of PP2's exclusions, plus <code>05 - Unable to Replicate</code>, <code>06 - Extensive Scoping</code>, <code>06 - Considerable Research</code>, <code>07 - Estimating Effort</code>, <code>09 - Scheduling</code>, <code>18 - Internal CSQA UAT</code>, <code>19 - CSQA UAT Fail</code>, <code>20 - Pending Client UAT</code>, <code>21 - Promote to Live</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3><span class="n">A.3</span><span>Assignments</span></h3>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Project</th><th class="mono">Profile</th><th class="mono">Categories</th><th>Note</th></tr></thead>
+        <tbody>
+          <tr><td>TradeDesk Client Server</td><td class="mono">PP1</td><td class="num">8</td><td></td></tr>
+          <tr><td>TradeDesk Web Portal V4</td><td class="mono">PP1</td><td class="num">14</td><td></td></tr>
+          <tr><td>Output Formats</td><td class="mono">PP1</td><td class="num">5</td><td></td></tr>
+          <tr><td>REST API</td><td class="mono">PP1</td><td class="num">13</td><td></td></tr>
+          <tr><td>SalesHub</td><td class="mono">PP1</td><td class="num">13</td><td></td></tr>
+          <tr><td>Smart Forms</td><td class="mono">PP1</td><td class="num">13</td><td></td></tr>
+          <tr><td>Business Modeling</td><td class="mono">PP2</td><td class="num">15</td><td>All 15 categories</td></tr>
+          <tr><td>Internal IT Infrastructure</td><td class="mono">PP3</td><td class="num">2</td><td></td></tr>
+          <tr><td>Help &amp; KB</td><td class="mono">PP4</td><td class="num">1</td><td>Knowledge Transfer only</td></tr>
+          <tr><td>Contoso ERP</td><td class="mono">—</td><td class="num">0</td><td>No branches; reported as <code>I1</code></td></tr>
+          <tr><td>TradeDesk Web API</td><td class="mono">—</td><td class="num">0</td><td>No branches</td></tr>
+          <tr><td>TradeDesk Web Portal V1</td><td class="mono">—</td><td class="num">0</td><td>No branches</td></tr>
+          <tr><td>TradeDesk Web Portal V2</td><td class="mono">—</td><td class="num">0</td><td>No branches</td></tr>
+          <tr><td>Old Projects - Inactive</td><td class="mono">—</td><td class="num">0</td><td>No branches</td></tr>
+        </tbody>
+        <caption>Total branches: 84. The exact category list per project is in the source document and must be transcribed by the seed script rather than retyped.</caption>
+      </table>
+    </div>
+
+    <div class="tw">
+      <table>
+        <thead><tr><th>Category</th><th class="mono">Profile</th><th>Category</th><th class="mono">Profile</th></tr></thead>
+        <tbody>
+          <tr><td>Bug</td><td class="mono">CP1</td><td>Knowledge Transfer</td><td class="mono">CP3</td></tr>
+          <tr><td>Crystal or Confirms</td><td class="mono">CP1</td><td>Non SaaS Cloud Management</td><td class="mono">CP3</td></tr>
+          <tr><td>Enhancement</td><td class="mono">CP1</td><td>OLAP</td><td class="mono">CP3</td></tr>
+          <tr><td>Performance</td><td class="mono">CP1</td><td>SaaS Cloud Management</td><td class="mono">CP3</td></tr>
+          <tr><td>Task</td><td class="mono">CP1</td><td>Question</td><td class="mono">CP4</td></tr>
+          <tr><td>Non SaaS Release</td><td class="mono">CP2</td><td>Config Script (Schema Fix)</td><td class="mono">CP3</td></tr>
+          <tr><td>SaaS Release</td><td class="mono">CP2</td><td>Data Audit</td><td class="mono">CP3</td></tr>
+          <tr><td>Data Script</td><td class="mono">CP3</td><td></td><td class="mono"></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3><span class="n">A.4</span><span>Transition seed</span></h3>
+    <p>For each category, seed an edge for every ordered pair of distinct statuses in that category's profile, per §5.7. Resulting edge counts:</p>
+    <div class="tw">
+      <table>
+        <thead><tr><th class="mono">Profile</th><th class="mono">Statuses</th><th class="mono">Edges (n²−n)</th><th class="mono">Categories</th><th class="mono">Total edges</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">CP1</td><td class="num">31</td><td class="num">930</td><td class="num">5</td><td class="num">4,650</td></tr>
+          <tr><td class="mono">CP2</td><td class="num">25</td><td class="num">600</td><td class="num">2</td><td class="num">1,200</td></tr>
+          <tr><td class="mono">CP3</td><td class="num">22</td><td class="num">462</td><td class="num">7</td><td class="num">3,234</td></tr>
+          <tr><td class="mono">CP4</td><td class="num">10</td><td class="num">90</td><td class="num">1</td><td class="num">90</td></tr>
+          <tr><td style="font-weight:600">Total</td><td></td><td></td><td class="num" style="font-weight:600">15</td><td class="num" style="font-weight:600">9,174</td></tr>
+        </tbody>
+        <caption>9,174 seeded base edges, and zero overrides. Well within the caching assumptions in §5.6.</caption>
+      </table>
+    </div>
+  </section>
+
+  <!-- ═══════════════ APPENDIX B ═══════════════ -->
+  <section id="a2">
+    <h2><span class="n">B</span><span>Open Decisions</span></h2>
+
+    <p>Each decision below has a recommended default that development should build unless told otherwise. None of them blocks the start of work.</p>
+
+    <div class="tw">
+      <table>
+        <thead><tr><th class="mono">ID</th><th>Decision</th><th>Recommended default</th><th>Owner</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="mono">D1</td>
+            <td>Which statuses are <strong>Initial</strong> and which are <strong>Terminal</strong>?</td>
+            <td>Initial: <code>01 - New</code> only. Terminal: <code>Closed</code> and <code>Completed</code> only. <code>Re-Opened</code> is reached <em>from</em> <code>Closed</code>, so it is neither.</td>
+            <td>Support Manager</td>
+          </tr>
+          <tr>
+            <td class="mono">D2</td>
+            <td>Are the two pairs of duplicate-coded statuses genuinely distinct, or is this a data-entry error to clean up?</td>
+            <td>Treat as distinct and keep both. Renumbering live statuses is a separate change with its own reporting impact.</td>
+            <td>Support Manager</td>
+          </tr>
+          <tr>
+            <td class="mono">D3</td>
+            <td>Should the 5 projects with no categories be retired from the register, or kept as configured-empty?</td>
+            <td>Keep as configured-empty. Retiring them is portal-register administration, outside this module.</td>
+            <td>Portal Owner</td>
+          </tr>
+          <tr>
+            <td class="mono">D4</td>
+            <td>Which ticket fields may condition gates reference?</td>
+            <td>Start with a short allowlist — estimated hours, client approval date, resolution note, assignee — and extend on request. An open field list invites gates nobody can reason about.</td>
+            <td>Development Lead</td>
+          </tr>
+          <tr>
+            <td class="mono">D5</td>
+            <td>How long is the audit log retained?</td>
+            <td>Match the portal's existing audit retention policy. Do not invent a new one.</td>
+            <td>Portal Owner</td>
+          </tr>
+          <tr>
+            <td class="mono">D6</td>
+            <td>Is <code>Closed → Re-Opened</code> permitted on every category?</td>
+            <td>Yes, seed it everywhere. It is the one backward transition that is unambiguously legitimate, and finding <code>W2</code> exists to accommodate it.</td>
+            <td>Support Manager</td>
+          </tr>
+          <tr>
+            <td class="mono">D7</td>
+            <td>Should profiles be shared between projects and categories, given PP2 and CP3 have identical membership?</td>
+            <td>No. Keep them separate by <code>kind</code>. They are identical today by coincidence, and merging them would couple two independent concerns.</td>
+            <td>Development Lead</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <hr class="sp">
+    <p style="color:var(--muted);font-size:13px">End of document. Version 0.1, 2 September 2026 — draft for review, not yet signed off.</p>
+  </section>
+
+  </main>
+</div>
