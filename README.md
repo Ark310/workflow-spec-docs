@@ -8,6 +8,10 @@ Functional specifications for configurable **project → category → status** w
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 ![Built with Claude Code](https://img.shields.io/badge/Built%20with-Claude%20Code-D97757?logo=anthropic&logoColor=white)
 
+<!-- showcase:banner:start -->
+> 🧭 Part of **Abdul Raqeeb Khatri's portfolio**: [📂 Hub](https://github.com/Ark310/portfolio) · [🌐 Site](https://ark310.github.io) · [💼 Experience](https://github.com/Ark310/experience)
+<!-- showcase:banner:end -->
+
 ## Overview
 
 In the support portal, which statuses a ticket may move through depends on both its **project** and its **category**. Those rules lived in people's heads and a hand-maintained document. That caused misfiled tickets (see [support-portal-dashboard-widgets](https://github.com/Ark310/support-portal-dashboard-widgets)), and any change needed a developer.
@@ -19,6 +23,20 @@ This repo holds the two documents that fixed that:
 | [`specs/project_category_status_flow_combined.html`](specs/project_category_status_flow_combined.html) | The **reference**: every project, the categories it allows, and the statuses allowed on each branch. Collapsible per-project sections, plus a flat matrix. |
 | [`specs/status_flows_admin_spec.html`](specs/status_flows_admin_spec.html) | The **functional spec** (v0.1) for a *Status Flows* tab under Administration that makes those rules editable in the portal. Written for the development team. |
 | [`index.html`](index.html) | Landing page linking both (the GitHub Pages entry point). |
+
+<!-- showcase:why-impact:start -->
+## 💡 Why I Built It
+
+Which statuses a ticket could use depended on its project and category, but those rules lived in people's heads and a hand-kept document. That caused misfiled tickets, and any change needed a developer.
+
+## 📈 Impact
+
+- A single reference document became the source of truth for every allowed workflow branch.
+- An admin spec makes the rules editable in the portal, with draft → impact → publish and rollback.
+- Reverse-engineering showed that 15 category profiles were really 4.
+
+`84 branches` · `15 → 4 profiles`
+<!-- showcase:why-impact:end -->
 
 ## Features of the admin spec
 
@@ -64,3 +82,11 @@ To publish with **GitHub Pages**, go to *Settings → Pages → Deploy from bran
 Author: **Abdul Raqeeb Khatri** · `git clone https://github.com/Ark310/workflow-spec-docs.git`
 
 <sub>History was reconstructed from the documents' modification times. Company, product and colleague names are anonymized, and ticket examples are fictional.</sub>
+
+<!-- showcase:footer:start -->
+---
+
+<p align="center"><a href="https://github.com/Ark310/portfolio">← Back to the portfolio hub</a> · <a href="https://ark310.github.io">Interactive site</a> · <a href="https://github.com/Ark310/experience">Experience</a></p>
+
+**Related projects:** [Confluence to Guide Converter](https://github.com/Ark310/confluence-to-guide-converter)
+<!-- showcase:footer:end -->
